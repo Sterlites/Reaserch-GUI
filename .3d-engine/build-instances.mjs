@@ -204,13 +204,30 @@ function getFileUpdatedIso(absPath) {
   return fs.statSync(absPath).mtime.toISOString();
 }
 
+function isGitIgnored(relPath) {
+  try {
+    execFileSync('git', ['check-ignore', '-q', '--', relPath], {
+      cwd: ROOT_DIR,
+      stdio: 'ignore'
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function discoverHtmlEntries() {
   const excluded = new Set(['index.html', '404.html']);
   const entries = [];
 
   for (const name of fs.readdirSync(ROOT_DIR)) {
     const full = path.join(ROOT_DIR, name);
-    if (fs.statSync(full).isFile() && name.toLowerCase().endsWith('.html') && !excluded.has(name.toLowerCase())) {
+    if (
+      fs.statSync(full).isFile() &&
+      name.toLowerCase().endsWith('.html') &&
+      !excluded.has(name.toLowerCase()) &&
+      !isGitIgnored(name)
+    ) {
       entries.push({ relPath: name, absPath: full });
     }
   }
@@ -218,8 +235,14 @@ function discoverHtmlEntries() {
   if (fs.existsSync(TOPICS_DIR) && fs.statSync(TOPICS_DIR).isDirectory()) {
     for (const name of fs.readdirSync(TOPICS_DIR)) {
       const full = path.join(TOPICS_DIR, name);
-      if (fs.statSync(full).isFile() && name.toLowerCase().endsWith('.html') && !excluded.has(name.toLowerCase())) {
-        entries.push({ relPath: path.posix.join('topics', name), absPath: full });
+      const rel = path.posix.join('topics', name);
+      if (
+        fs.statSync(full).isFile() &&
+        name.toLowerCase().endsWith('.html') &&
+        !excluded.has(name.toLowerCase()) &&
+        !isGitIgnored(rel)
+      ) {
+        entries.push({ relPath: rel, absPath: full });
       }
     }
   }

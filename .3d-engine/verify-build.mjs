@@ -266,12 +266,20 @@ try {
         throw new Error(`[${item.slug} desktop] CSS3D transform missing: ${transformCss}`);
       }
 
-      // Test 1:1 Interactive Fit disables Float, and 3D Stage restores it
+      // Ensure mobile-only Orbit 3D Stage toggle stays hidden on desktop
+      if (await page.locator('#btn-orbit-toggle').isVisible()) {
+        throw new Error(`[${item.slug} desktop] #btn-orbit-toggle should be hidden on desktop`);
+      }
+
+      // Test 1:1 Interactive Fit disables Float (while preserving <kbd> hint), and 3D Stage restores it
       await page.click('#btn-dock');
       await page.waitForTimeout(150);
       const floatPressedDocked = await page.getAttribute('#btn-float', 'aria-pressed');
       if (floatPressedDocked !== 'false') {
         throw new Error(`[${item.slug} desktop] #btn-dock did not disable Float (aria-pressed=${floatPressedDocked})`);
+      }
+      if ((await page.locator('#btn-float .kbd').count()) !== 1) {
+        throw new Error(`[${item.slug} desktop] #btn-float lost <span class="kbd"> hint after sync`);
       }
       await page.click('#btn-cinema');
       await page.waitForTimeout(150);
@@ -317,6 +325,22 @@ try {
       const isTouchMode = await page.evaluate(() => document.body.classList.contains('touch-1x1-mode'));
       if (!isTouchMode) {
         throw new Error(`[${item.slug} mobile] Expected touch-1x1-mode on 390x844 touch viewport`);
+      }
+
+      // Verify 1:1 shell preserves HUD top/bottom clearance on mobile
+      const [mShellBox, hudTopBox, hudCtrlBox] = await Promise.all([
+        page.locator('[data-testid="monolith-shell"]').boundingBox(),
+        page.locator('.hud-top').boundingBox(),
+        page.locator('.hud-controls').boundingBox()
+      ]);
+      if (!mShellBox || !hudTopBox || !hudCtrlBox) {
+        throw new Error(`[${item.slug} mobile] Missing bounding box for shell or HUD`);
+      }
+      if (mShellBox.y < hudTopBox.y + hudTopBox.height - 2) {
+        throw new Error(`[${item.slug} mobile] Shell overlaps .hud-top (shell.y=${mShellBox.y}, hudTopBottom=${hudTopBox.y + hudTopBox.height})`);
+      }
+      if (mShellBox.y + mShellBox.height > hudCtrlBox.y + 2) {
+        throw new Error(`[${item.slug} mobile] Shell overlaps .hud-controls (shellBottom=${mShellBox.y + mShellBox.height}, hudCtrl.y=${hudCtrlBox.y})`);
       }
 
       const outerOverflow = await page.evaluate(() => ({
