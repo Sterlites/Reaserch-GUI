@@ -4,47 +4,75 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{PAGE_TITLE}} · Sterlites 3D Spatial View</title>
+  <meta name="description" content="{{PAGE_DESCRIPTION}}" />
+  <link rel="canonical" href="{{CANONICAL_URL}}" />
+  {{PREV_LINK_TAG}}
+  {{NEXT_LINK_TAG}}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="{{PAGE_TITLE}} · Sterlites 3D Spatial View" />
+  <meta property="og:description" content="{{PAGE_DESCRIPTION}}" />
+  <meta property="og:url" content="{{CANONICAL_URL}}" />
+  <meta property="og:image" content="{{OG_IMAGE_URL}}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{PAGE_TITLE}} · Sterlites 3D Spatial View" />
+  <meta name="twitter:description" content="{{PAGE_DESCRIPTION}}" />
+  <meta name="twitter:image" content="{{OG_IMAGE_URL}}" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090d16'/%3E%3Cpath d='M16 5l10 6v10l-10 6-10-6V11z' fill='none' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2338bdf8'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --accent: #38bdf8;
+      --accent: {{ACCENT_HEX}};
+      --accent-rgb: {{ACCENT_RGB}};
       --bg: #030712;
-      --glass: rgba(15, 23, 42, 0.86);
-      --border: rgba(56, 189, 248, 0.42);
+      --glass: rgba(10, 16, 30, 0.84);
+      --border: rgba(var(--accent-rgb), 0.38);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      color-scheme: dark;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background:
-        radial-gradient(circle at 50% 15%, rgba(56, 189, 248, 0.15) 0%, transparent 55%),
-        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
-        var(--bg);
-      background-size: 100% 100%, 48px 48px, 48px 48px, 100% 100%;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, sans-serif;
+    html, body {
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-      height: 100vh;
-      width: 100vw;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(var(--accent-rgb), 0.16) 0%, transparent 56%),
+        var(--bg);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
     }
-    #css3d-layer { position: absolute; inset: 0; z-index: 2; }
-
+    #webgl-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    #css3d-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+    }
     .monolith-shell {
+      position: relative;
       width: 1360px;
       height: 840px;
       background: #090d16;
       border-radius: 16px;
       border: 1.5px solid var(--border);
-      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.82), 0 0 50px rgba(56, 189, 248, 0.18);
+      box-shadow:
+        0 28px 90px rgba(0, 0, 0, 0.84),
+        0 0 56px rgba(var(--accent-rgb), 0.18);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
     .monolith-bar {
       height: 40px;
-      background: #0f172a;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex: none;
+      background: #0d1424;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding: 0 16px;
       font-size: 12px;
       letter-spacing: 0.04em;
@@ -52,38 +80,110 @@
       user-select: none;
       cursor: grab;
     }
-    .dots { display: flex; gap: 6px; }
+    .monolith-bar:active { cursor: grabbing; }
+    .dots { display: flex; gap: 6px; flex: none; }
     .dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
     .dots span:nth-child(1) { background: #ef4444; }
     .dots span:nth-child(2) { background: #f59e0b; }
     .dots span:nth-child(3) { background: #10b981; }
-    .bar-live { color: #38bdf8; font-weight: 600; }
+    .bar-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bar-live {
+      color: var(--accent);
+      font-weight: 700;
+      flex: none;
+    }
+    .monolith-body {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #090d16;
+    }
+    .monolith-loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #090d16;
+      color: #94a3b8;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .monolith-loader.hidden {
+      opacity: 0;
+    }
+    .loader-ring {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(var(--accent-rgb), 0.22);
+      border-top-color: var(--accent);
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
     .monolith-iframe {
+      position: relative;
+      z-index: 2;
       width: 100%;
-      height: calc(100% - 40px);
+      height: 100%;
       border: none;
-      background: #ffffff;
+      display: block;
+      background: #090d16;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+    .monolith-iframe.is-loaded {
+      opacity: 1;
+      background: transparent;
     }
 
     .hud-top {
       position: fixed;
-      top: 16px;
-      left: 20px;
+      top: 14px;
+      left: 16px;
+      right: 16px;
       z-index: 30;
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
       background: var(--glass);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 8px 16px;
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      padding: 7px 14px;
       border-radius: 999px;
+      max-width: 100%;
+      min-width: 0;
     }
-    .hud-top a { color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .hud-top a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .hud-top a:hover { text-decoration: underline; }
+    .hud-sep { opacity: 0.28; flex: none; }
     .hud-title {
       font-size: 13px;
       color: #e2e8f0;
-      max-width: 420px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -93,62 +193,181 @@
       color: #10b981;
       font-weight: 700;
       letter-spacing: 0.05em;
+      white-space: nowrap;
+      flex: none;
     }
+    .hud-nav-group {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      padding: 5px;
+      border-radius: 999px;
+      flex: none;
+    }
+
     .hud-controls {
       position: fixed;
-      bottom: 18px;
+      bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 30;
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 4px;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      scrollbar-width: none;
       background: var(--glass);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
       padding: 6px;
       border-radius: 999px;
     }
+    .hud-controls::-webkit-scrollbar { display: none; }
+
     .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       background: transparent;
       color: #cbd5e1;
       border: 1px solid transparent;
-      padding: 7px 14px;
+      padding: 7px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      white-space: nowrap;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
-    .hud-btn:hover, .hud-btn.active {
-      background: rgba(56, 189, 248, 0.18);
+    .hud-btn:hover,
+    .hud-btn.active {
+      background: rgba(var(--accent-rgb), 0.18);
       color: #ffffff;
       border-color: var(--border);
+    }
+    .hud-btn:focus-visible,
+    .hud-top a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .hud-btn[disabled],
+    .hud-btn.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .kbd {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #94a3b8;
+      line-height: 1.3;
+    }
+
+    .hud-toast {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      z-index: 40;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+    .hud-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    body.touch-1x1-mode .monolith-shell {
+      border-radius: 12px;
+    }
+    body.touch-1x1-mode .monolith-bar {
+      height: 32px;
+      padding: 0 12px;
+      font-size: 11px;
+      cursor: default;
+    }
+
+    @media (max-width: 767px) {
+      .hud-top {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+      }
+      .hud-pill {
+        padding: 6px 11px;
+        gap: 8px;
+      }
+      .hud-title { max-width: 150px; }
+      .kbd { display: none; }
+      .hud-controls {
+        bottom: 10px;
+        padding: 5px;
+      }
+      .hud-btn {
+        padding: 7px 10px;
+        font-size: 11.5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loader-ring { animation: none; }
+      .monolith-iframe, .hud-btn, .hud-toast { transition: none; }
     }
   </style>
 </head>
 <body>
-  <div class="hud-top">
-    <a href="../../index.html">← Atlas Hub</a>
-    <span style="opacity:0.3">|</span>
-    <span class="hud-title">{{PAGE_TITLE}}</span>
-    <span style="opacity:0.3">|</span>
-    <span id="stage-status">LOADING...</span>
-  </div>
+  <header class="hud-top">
+    <div class="hud-pill">
+      <a href="../../index.html" id="btn-hub">← Atlas Hub</a>
+      <span class="hud-sep">|</span>
+      <span class="hud-title" title="{{PAGE_TITLE}}">{{PAGE_TITLE}}</span>
+      <span class="hud-sep">|</span>
+      <span id="stage-status">LOADING...</span>
+    </div>
+    <nav class="hud-nav-group" aria-label="Topic navigation">
+      <button type="button" class="hud-btn" id="btn-prev" title="Previous topic (P)">← Prev <span class="kbd">P</span></button>
+      <button type="button" class="hud-btn" id="btn-next" title="Next topic (N)">Next <span class="kbd">N</span> →</button>
+    </nav>
+  </header>
 
-  <div class="hud-controls">
-    <button class="hud-btn active" id="btn-cinema">3D Stage</button>
-    <button class="hud-btn" id="btn-dock">1:1 Interactive Fit</button>
-    <button class="hud-btn" id="btn-float">Float: ON</button>
-    <button class="hud-btn" onclick="window.location.href='./source.html'">Fullscreen Raw ↗</button>
-  </div>
+  <nav class="hud-controls" aria-label="3D Stage controls">
+    <button type="button" class="hud-btn active" id="btn-cinema" title="Cinematic 3D stage (1)">3D Stage <span class="kbd">1</span></button>
+    <button type="button" class="hud-btn" id="btn-dock" title="1:1 Interactive Fit (2)">1:1 Fit <span class="kbd">2</span></button>
+    <button type="button" class="hud-btn" id="btn-orbit-toggle" hidden title="Toggle 3D touch orbit">Orbit 3D Stage</button>
+    <button type="button" class="hud-btn" id="btn-float" aria-pressed="true" title="Toggle vertical float (F)">Float: ON <span class="kbd">F</span></button>
+    <button type="button" class="hud-btn" id="btn-share" title="Copy shareable link">Share</button>
+    <a class="hud-btn" id="btn-download" href="./source.html" download="{{PAGE_TITLE}}.html" title="Download standalone HTML">Download .html</a>
+    <a class="hud-btn" id="btn-raw" href="./source.html" title="Open standalone fullscreen HTML (R)">Raw <span class="kbd">R</span> ↗</a>
+  </nav>
 
+  <div class="hud-toast" id="hud-toast" role="status" aria-live="polite"></div>
+
+  <div id="webgl-layer" aria-hidden="true"></div>
   <div id="css3d-layer"></div>
 
   <script>
-    window.__STERLITES_INSTANCE__ = {
-      sourceFile: "./source.html",
-      originalFilename: {{ORIGINAL_FILENAME_JSON}}
-    };
+    window.__STERLITES_INSTANCE__ = {{INSTANCE_CONFIG_JSON}};
   </script>
   <script src="../../assets/viewer.bundle.js"></script>
 </body>
