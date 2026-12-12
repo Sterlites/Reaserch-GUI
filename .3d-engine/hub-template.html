@@ -4,106 +4,617 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sterlites Research GUI · 3D Spatial Atlas</title>
+  <meta name="description" content="Interactive single-file HTML5 explorable explanations & engineering cockpits rendered in an isolated Three.js CSS3D spatial atlas." />
+  <link rel="canonical" href="{{BASE_URL}}/" />
+  <link rel="alternate" type="application/rss+xml" title="Sterlites Spatial Atlas RSS" href="./rss.xml" />
+  <link rel="alternate" type="application/feed+json" title="Sterlites Spatial Atlas JSON Feed" href="./feed.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090d16'/%3E%3Cpath d='M16 5l10 6v10l-10 6-10-6V11z' fill='none' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2338bdf8'/%3E%3C/svg%3E" />
   <style>
-    body {
-      background: radial-gradient(circle at 50% 0%, #0f172a 0%, #030712 70%);
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      margin: 0;
-      padding: 64px 24px;
+    :root {
+      --bg: #050914;
+      --bg-glow: rgba(56, 189, 248, 0.14);
+      --surface: #0d1424;
+      --surface-2: #121c30;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --shadow: 0 18px 40px rgba(2, 6, 23, 0.45);
+      color-scheme: dark;
     }
-    .container { max-width: 1140px; margin: 0 auto; }
+    :root[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-glow: rgba(2, 132, 199, 0.08);
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(2, 132, 199, 0.45);
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(circle at 50% -10%, var(--bg-glow), transparent 55%),
+        var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      line-height: 1.55;
+      padding: clamp(24px, 5vw, 56px) clamp(16px, 4vw, 28px);
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-col { max-width: 720px; display: grid; gap: 10px; }
     .pill {
-      display: inline-block;
-      padding: 6px 14px;
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
+      font-weight: 700;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      background: rgba(56, 189, 248, 0.14);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      margin-bottom: 16px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
     }
-    h1 { font-size: 2.5rem; letter-spacing: -0.02em; margin: 0 0 10px; }
-    p.sub { color: #94a3b8; margin: 0 0 32px; font-size: 1.05rem; }
-    input {
+    h1 {
+      font-size: clamp(1.85rem, 4vw, 2.7rem);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+    p.sub {
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 65ch;
+    }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    .controls-bar {
+      display: grid;
+      gap: 14px;
+    }
+    .search-sort-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+    .search-wrap input {
       width: 100%;
-      box-sizing: border-box;
-      padding: 15px 20px;
-      border-radius: 14px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      background: rgba(15, 23, 42, 0.85);
-      color: #fff;
+      padding: 13px 44px 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
       font-size: 15px;
-      margin-bottom: 32px;
-      outline: none;
+      font-family: inherit;
     }
-    input:focus { border-color: #38bdf8; }
+    .search-wrap input::placeholder { color: var(--muted); }
+    .search-wrap input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+    .search-kbd {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      pointer-events: none;
+    }
+    .sort-select {
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .sort-select:focus-visible,
+    .theme-btn:focus-visible,
+    .cat-pill:focus-visible,
+    .btn-action:focus-visible,
+    .tag-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .category-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .cat-pill:hover { border-color: var(--accent); color: var(--ink); }
+    .cat-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+    .results-meta {
+      margin-left: auto;
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+      gap: 20px;
     }
     .card {
-      background: linear-gradient(145deg, rgba(15,23,42,0.88), rgba(9,13,22,0.96));
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 18px;
-      padding: 26px;
-      text-decoration: none;
-      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
     .card:hover {
-      transform: translateY(-5px);
-      border-color: #38bdf8;
-      box-shadow: 0 16px 40px rgba(56, 189, 248, 0.16);
+      transform: translateY(-3px);
+      border-color: var(--card-accent, var(--accent));
     }
-    .badge {
-      display: inline-block;
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 1200 / 630;
+      width: 100%;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      display: block;
+      text-decoration: none;
+    }
+    .thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--card-accent, var(--accent)) 28%, transparent), transparent 60%),
+        linear-gradient(135deg, var(--surface-2), var(--bg));
+      color: var(--ink);
+    }
+    .thumb-wrap.is-fallback .thumb-img { display: none; }
+    .thumb-wrap.is-fallback .thumb-fallback { display: flex; }
+    .thumb-fallback-cat {
       font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
+      font-weight: 700;
       letter-spacing: 0.08em;
-      color: #38bdf8;
-      margin-bottom: 12px;
+      text-transform: uppercase;
+      color: var(--card-accent, var(--accent));
     }
-    .card h2 { font-size: 1.2rem; margin: 0 0 18px; line-height: 1.4; }
-    .meta { font-size: 12px; color: #64748b; font-family: monospace; word-break: break-all; }
+    .thumb-fallback-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .card-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .card-cat {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--card-accent, var(--accent));
+    }
+    .card-size {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .card h2 {
+      font-size: 1.14rem;
+      line-height: 1.32;
+    }
+    .card h2 a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .card h2 a:hover { color: var(--card-accent, var(--accent)); }
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+    }
+    .tag-btn {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tag-btn:hover { color: var(--ink); border-color: var(--card-accent, var(--accent)); }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      background: var(--surface-2);
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .btn-action.primary {
+      flex: 1 1 auto;
+      background: color-mix(in srgb, var(--card-accent, var(--accent)) 18%, var(--surface));
+      border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 45%, transparent);
+    }
+    .btn-action:hover {
+      border-color: var(--card-accent, var(--accent));
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 24px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 640px) {
+      .results-meta { margin-left: 0; width: 100%; }
+      .search-kbd { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card, .cat-pill, .btn-action, .theme-btn { transition: none; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <span class="pill">Sterlites Automated 3D Engine</span>
-    <h1>Spatial Research GUI Atlas</h1>
-    <p class="sub">Every HTML5 interface runs inside its own isolated Three.js + CSS3D + GSAP spatial instance.</p>
-    <input type="search" id="search" placeholder="Search 3D instances by title or filename..." />
-    <div class="grid" id="grid"></div>
+    <header class="topbar">
+      <div class="brand-col">
+        <span class="pill">Sterlites Automated 3D Engine</span>
+        <h1>Spatial Research GUI Atlas</h1>
+        <p class="sub">Self-contained HTML5 explorable explanations &amp; engineering cockpits — launch any interface inside an isolated Three.js CSS3D stage or open standalone offline HTML.</p>
+      </div>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle light or dark theme">Theme: Dark</button>
+    </header>
+
+    <section class="controls-bar" aria-label="Filter and sort topics">
+      <div class="search-sort-row">
+        <div class="search-wrap">
+          <input type="search" id="search" placeholder="Search topics by title, tag, or filename..." aria-label="Search topics" />
+          <span class="search-kbd" aria-hidden="true">/</span>
+        </div>
+        <select id="sort-select" class="sort-select" aria-label="Sort topics">
+          <option value="title-asc">Sort: Title (A–Z)</option>
+          <option value="title-desc">Sort: Title (Z–A)</option>
+          <option value="updated-desc">Sort: Recently Updated</option>
+          <option value="size-desc">Sort: Size (Largest)</option>
+        </select>
+      </div>
+      <div class="category-row" id="category-row"></div>
+    </section>
+
+    <main class="grid" id="grid"></main>
+
+    <footer>
+      <span>Built by <strong>Sterlites</strong> · Zero-dependency offline-first HTML5 topics</span>
+      <div class="footer-links">
+        <a href="./manifest.json">manifest.json</a>
+        <a href="./feed.json">feed.json</a>
+        <a href="./rss.xml">rss.xml</a>
+        <a href="./sitemap.xml">sitemap.xml</a>
+      </div>
+    </footer>
   </div>
+
   <script>
-    const items = {{MANIFEST_JSON}};
-    const grid = document.getElementById('grid');
-    function render(list) {
-      grid.innerHTML = list.map(item => `
-        <a class="card" href="${item.url}">
-          <div>
-            <span class="badge">Isolated 3D Instance</span>
-            <h2>${item.title}</h2>
-          </div>
-          <div class="meta">${item.url}</div>
-        </a>
-      `).join('');
-    }
-    render(items);
-    document.getElementById('search').addEventListener('input', (e) => {
-      const q = e.target.value.toLowerCase();
-      render(items.filter(i => i.title.toLowerCase().includes(q) || i.originalFile.toLowerCase().includes(q)));
-    });
+    (function () {
+      const items = {{MANIFEST_JSON}};
+      const grid = document.getElementById('grid');
+      const searchEl = document.getElementById('search');
+      const sortEl = document.getElementById('sort-select');
+      const categoryRow = document.getElementById('category-row');
+      const themeBtn = document.getElementById('theme-toggle');
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeAccent(color) {
+        return /^#[0-9a-fA-F]{3,8}$/.test(String(color || '')) ? color : '#38bdf8';
+      }
+
+      // Theme persistence
+      const rootEl = document.documentElement;
+      const storedTheme = localStorage.getItem('sterlites-atlas-theme');
+      const initialTheme = storedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      function applyTheme(theme) {
+        rootEl.setAttribute('data-theme', theme);
+        themeBtn.textContent = theme === 'light' ? 'Theme: Light' : 'Theme: Dark';
+        try { localStorage.setItem('sterlites-atlas-theme', theme); } catch {}
+      }
+      applyTheme(initialTheme);
+      themeBtn.addEventListener('click', () => {
+        applyTheme(rootEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+      });
+
+      // Categories
+      const categoryCounts = new Map();
+      for (const it of items) {
+        const cat = it.category || 'Research GUI';
+        categoryCounts.set(cat, (categoryCounts.get(cat) || 0) + 1);
+      }
+      let activeCategory = 'All';
+      let searchQuery = '';
+      let sortMode = 'title-asc';
+
+      function renderCategoryPills(filteredCount) {
+        const cats = ['All', ...Array.from(categoryCounts.keys()).sort((a, b) => a.localeCompare(b))];
+        categoryRow.innerHTML = cats.map(cat => {
+          const count = cat === 'All' ? items.length : categoryCounts.get(cat);
+          const isActive = cat === activeCategory;
+          return '<button type="button" class="cat-pill' + (isActive ? ' active' : '') + '" data-cat="' + esc(cat) + '">' +
+            esc(cat) + ' <span>(' + count + ')</span></button>';
+        }).join('') + '<span class="results-meta" id="results-meta">' + filteredCount + ' of ' + items.length + ' shown</span>';
+
+        categoryRow.querySelectorAll('.cat-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeCategory = btn.getAttribute('data-cat') || 'All';
+            updateView();
+          });
+        });
+      }
+
+      function sortList(list) {
+        const copy = list.slice();
+        if (sortMode === 'title-desc') {
+          copy.sort((a, b) => b.title.localeCompare(a.title));
+        } else if (sortMode === 'updated-desc') {
+          copy.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+        } else if (sortMode === 'size-desc') {
+          copy.sort((a, b) => (b.sizeKb || 0) - (a.sizeKb || 0));
+        } else {
+          copy.sort((a, b) => a.title.localeCompare(b.title));
+        }
+        return copy;
+      }
+
+      function renderCards(list) {
+        if (list.length === 0) {
+          grid.innerHTML = '<div class="empty-state">No topics match your current filter. Clear search or choose another category.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map(item => {
+          const accent = safeAccent(item.accent);
+          const tags = Array.isArray(item.tags) ? item.tags : [];
+          const url = esc(item.url);
+          const rawUrl = esc(item.rawUrl || (item.url + 'source.html'));
+          const previewUrl = esc(item.previewUrl || ('./previews/' + item.slug + '.png'));
+          const dlName = esc((item.slug || 'topic') + '.html');
+
+          return `
+            <article class="card" style="--card-accent:${accent}">
+              <a class="thumb-wrap" href="${url}" aria-label="Open ${esc(item.title)} in 3D Stage">
+                <img class="thumb-img" src="${previewUrl}" alt="Preview of ${esc(item.title)}" loading="lazy" />
+                <div class="thumb-fallback" aria-hidden="true">
+                  <span class="thumb-fallback-cat">${esc(item.category || 'Research GUI')}</span>
+                  <span class="thumb-fallback-title">${esc(item.title)}</span>
+                </div>
+              </a>
+              <div class="card-body">
+                <div class="card-head">
+                  <span class="card-cat">${esc(item.category || 'Research GUI')}</span>
+                  <span class="card-size">${esc(item.sizeKb ? item.sizeKb + ' KB' : '')}</span>
+                </div>
+                <h2><a href="${url}">${esc(item.title)}</a></h2>
+                <p class="card-desc">${esc(item.description || '')}</p>
+                <div class="tag-list">
+                  ${tags.map(t => `<button type="button" class="tag-btn" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}
+                </div>
+                <div class="card-actions">
+                  <a class="btn-action primary" href="${url}">Launch 3D Stage</a>
+                  <a class="btn-action" href="${rawUrl}" title="Direct Fullscreen HTML">Fullscreen ↗</a>
+                  <a class="btn-action" href="${rawUrl}" download="${dlName}" title="Download standalone HTML">Download</a>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.thumb-img').forEach(img => {
+          img.addEventListener('error', () => {
+            img.closest('.thumb-wrap')?.classList.add('is-fallback');
+          });
+        });
+
+        grid.querySelectorAll('.tag-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            searchEl.value = btn.getAttribute('data-tag') || '';
+            searchQuery = searchEl.value.trim().toLowerCase();
+            updateView();
+          });
+        });
+      }
+
+      function updateView() {
+        const q = searchQuery;
+        const filtered = items.filter(it => {
+          if (activeCategory !== 'All' && (it.category || 'Research GUI') !== activeCategory) {
+            return false;
+          }
+          if (!q) return true;
+          const haystack = [
+            it.title,
+            it.description,
+            it.category,
+            it.originalFile,
+            it.slug,
+            ...(Array.isArray(it.tags) ? it.tags : [])
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
+        });
+
+        const sorted = sortList(filtered);
+        renderCategoryPills(sorted.length);
+        renderCards(sorted);
+      }
+
+      searchEl.addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        updateView();
+      });
+
+      sortEl.addEventListener('change', (e) => {
+        sortMode = e.target.value;
+        updateView();
+      });
+
+      // '/' focuses search, Escape clears when focused
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const tag = document.activeElement?.tagName;
+          if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+            e.preventDefault();
+            searchEl.focus();
+            searchEl.select();
+          }
+        } else if (e.key === 'Escape' && document.activeElement === searchEl) {
+          searchEl.value = '';
+          searchQuery = '';
+          updateView();
+          searchEl.blur();
+        }
+      });
+
+      updateView();
+    })();
   </script>
 </body>
 </html>

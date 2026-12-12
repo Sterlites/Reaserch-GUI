@@ -2,6 +2,12 @@
   "name": "sterlites-3d-engine",
   "private": true,
   "type": "module",
+  "scripts": {
+    "new": "node scaffold-topic.mjs",
+    "build": "node build-instances.mjs",
+    "verify": "node verify-build.mjs",
+    "preview": "node preview-server.mjs"
+  },
   "dependencies": {
     "esbuild": "^0.25.0",
     "gsap": "^3.12.7",
