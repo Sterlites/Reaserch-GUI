@@ -5,7 +5,8 @@ import { createRequire } from 'node:module';
 const ROOT_DIR = process.cwd();
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const ENGINE_DIR = path.join(ROOT_DIR, '.3d-engine');
-const BASE_URL = 'https://github.io';
+const [owner, repo] = (process.env.GITHUB_REPOSITORY || 'Sterlites/Reaserch-GUI').split('/');
+const BASE_URL = `https://${owner.toLowerCase()}.github.io/${repo}`;
 
 // Load esbuild installed inside .3d-engine/node_modules
 const requireEngine = createRequire(path.join(ENGINE_DIR, 'package.json'));

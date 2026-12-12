@@ -3,15 +3,15 @@
 <!-- LIVE-3D-DEMOS:START -->
 ## Live Interactive 3D Demos (Hosted on GitHub Pages)
 
-**[Open Central 3D Spatial Atlas Hub](https://github.io/)**
+**[Open Central 3D Spatial Atlas Hub](https://sterlites.github.io/Reaserch-GUI/)**
 
 | # | Interactive Research GUI | 3D Spatial Instance | Direct Fullscreen HTML |
 | :-: | :--- | :---: | :---: |
-| 1 | **Git Mastery: from first commit to agentic development** | [Launch 3D Spatial View](https://github.io/instances/git-mastery/) | [Fullscreen Direct HTML](https://github.io/instances/git-mastery/source.html) |
-| 2 | **How a 50 bps RBI Rate Hike Works** | [Launch 3D Spatial View](https://github.io/instances/how-a-50-bps-rbi-rate-hike-works/) | [Fullscreen Direct HTML](https://github.io/instances/how-a-50-bps-rbi-rate-hike-works/source.html) |
-| 3 | **Silicon to AI Factory · Definitive Semiconductor Supply Chain &amp; Physics Atlas (2026)** | [Launch 3D Spatial View](https://github.io/instances/silicon-ai-factory-definitive-semiconductor-supply-chain-physics-atlas-2026/) | [Fullscreen Direct HTML](https://github.io/instances/silicon-ai-factory-definitive-semiconductor-supply-chain-physics-atlas-2026/source.html) |
-| 4 | **The Riemann Hypothesis, from first principles** | [Launch 3D Spatial View](https://github.io/instances/the-riemann-hypothesis-from-first-principles/) | [Fullscreen Direct HTML](https://github.io/instances/the-riemann-hypothesis-from-first-principles/source.html) |
-| 5 | **The Agentic Architecture Bible (2026) — Engineering Cockpit** | [Launch 3D Spatial View](https://github.io/instances/the-agentic-architecture-bible-2026-standalone-html/) | [Fullscreen Direct HTML](https://github.io/instances/the-agentic-architecture-bible-2026-standalone-html/source.html) |
+| 1 | **Git Mastery: from first commit to agentic development** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/git-mastery/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/git-mastery/source.html) |
+| 2 | **How a 50 bps RBI Rate Hike Works** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/how-a-50-bps-rbi-rate-hike-works/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/how-a-50-bps-rbi-rate-hike-works/source.html) |
+| 3 | **Silicon to AI Factory · Definitive Semiconductor Supply Chain &amp; Physics Atlas (2026)** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/silicon-ai-factory-definitive-semiconductor-supply-chain-physics-atlas-2026/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/silicon-ai-factory-definitive-semiconductor-supply-chain-physics-atlas-2026/source.html) |
+| 4 | **The Riemann Hypothesis, from first principles** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/the-riemann-hypothesis-from-first-principles/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/the-riemann-hypothesis-from-first-principles/source.html) |
+| 5 | **The Agentic Architecture Bible (2026) — Engineering Cockpit** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/the-agentic-architecture-bible-2026-standalone-html/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/the-agentic-architecture-bible-2026-standalone-html/source.html) |
 
 *(Automatically compiled & browser-verified by GitHub Actions whenever a new `.html` file is added.)*
 <!-- LIVE-3D-DEMOS:END -->
