@@ -142,7 +142,11 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      flex-shrink: 0;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .brand > div {
+      min-width: 0;
     }
 
     .brand-icon {
@@ -161,6 +165,7 @@
     .brand-title-row {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
@@ -187,6 +192,7 @@
       font-family: var(--font-mono);
       font-size: 11px;
       color: var(--text-muted);
+      overflow-wrap: anywhere;
     }
 
     .nav-tabs {
@@ -194,6 +200,8 @@
       align-items: center;
       gap: 4px;
       overflow-x: auto;
+      max-width: 100%;
+      min-width: 0;
       padding: 2px;
       scrollbar-width: none;
     }
@@ -1054,9 +1062,10 @@
       .archetype-grid { grid-template-columns: 1fr; }
       .pipeline-grid { grid-template-columns: 1fr; }
       .grid-4 { grid-template-columns: 1fr; }
-      .header-inner { padding: 10px 14px; }
+      .header-inner { padding: 10px 14px; gap: 10px; }
+      .brand { flex: 1 1 100%; }
       .main-wrap { padding: 16px 14px 48px; }
-      .card { padding: 16px; }
+      .card { padding: 16px; min-width: 0; }
     }
   </style>
 </head>
