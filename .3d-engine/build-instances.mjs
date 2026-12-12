@@ -4,6 +4,7 @@ import path from 'node:path';
 const ROOT_DIR = process.cwd();
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const ENGINE_DIR = path.join(ROOT_DIR, '.3d-engine');
+const BASE_URL = 'https://sterlites.github.io/Reaserch-GUI';
 
 fs.rmSync(DIST_DIR, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST_DIR, 'instances'), { recursive: true });
@@ -25,9 +26,9 @@ function extractTitle(htmlContent, fallbackName) {
   return match ? match[1].trim() : fallbackName.replace(/\.html$/i, '').replace(/_/g, ' ');
 }
 
-const htmlFiles = fs.readdirSync(ROOT_DIR).filter(file =>
-  file.toLowerCase().endsWith('.html') && file.toLowerCase() !== 'index.html'
-);
+const htmlFiles = fs.readdirSync(ROOT_DIR)
+  .filter(f => f.toLowerCase().endsWith('.html') && f.toLowerCase() !== 'index.html')
+  .sort((a, b) => a.localeCompare(b));
 
 const manifest = [];
 
@@ -47,10 +48,60 @@ for (const file of htmlFiles) {
 
   fs.writeFileSync(path.join(instanceDir, 'index.html'), hydratedViewer, 'utf8');
 
-  manifest.push({ title, slug, originalFile: file, url: `./instances/${slug}/` });
-  console.log(`Spun up dedicated 3D instance: /instances/${slug}/`);
+  manifest.push({
+    title,
+    slug,
+    originalFile: file,
+    url: `./instances/${slug}/`,
+    live3dUrl: `${BASE_URL}/instances/${slug}/`,
+    liveRawUrl: `${BASE_URL}/instances/${slug}/source.html`
+  });
 }
 
 fs.writeFileSync(path.join(DIST_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
 const hydratedHub = hubTemplate.replace('{{MANIFEST_JSON}}', JSON.stringify(manifest));
 fs.writeFileSync(path.join(DIST_DIR, 'index.html'), hydratedHub, 'utf8');
+
+// Auto-update README.md with clickable GitHub-hosted Live Demo links
+const readmePath = path.join(ROOT_DIR, 'README.md');
+if (fs.existsSync(readmePath)) {
+  const existingReadme = fs.readFileSync(readmePath, 'utf8');
+  const startMarker = '<!-- LIVE-3D-DEMOS:START -->';
+  const endMarker = '<!-- LIVE-3D-DEMOS:END -->';
+
+  const rows = manifest.map((item, idx) =>
+    `| ${idx + 1} | **${item.title.replace(/\|/g, '·')}** | [🚀 Launch 3D Spatial View](${item.live3dUrl}) | [⚡ Fullscreen Raw GUI](${item.liveRawUrl}) |`
+  ).join('\n');
+
+  const demoBlock = `${startMarker}
+## 🌐 Live Interactive 3D Demos (Hosted on GitHub Pages)
+
+👉 **[Open Central 3D Spatial Atlas Hub](${BASE_URL}/)**
+
+| # | Interactive Research GUI | 3D Spatial Instance | Direct Fullscreen HTML |
+| :-: | :--- | :---: | :---: |
+${rows}
+
+*(Automatically updated by GitHub Actions whenever a new \`.html\` file is pushed to the repository.)*
+${endMarker}`;
+
+  let updatedReadme;
+  if (existingReadme.includes(startMarker) && existingReadme.includes(endMarker)) {
+    const regex = new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`, 'm');
+    updatedReadme = existingReadme.replace(regex, demoBlock);
+  } else {
+    const lines = existingReadme.split('\n');
+    const titleIdx = lines.findIndex(l => l.startsWith('# '));
+    if (titleIdx !== -1) {
+      lines.splice(titleIdx + 2, 0, demoBlock + '\n');
+      updatedReadme = lines.join('\n');
+    } else {
+      updatedReadme = demoBlock + '\n\n' + existingReadme;
+    }
+  }
+
+  if (updatedReadme !== existingReadme) {
+    fs.writeFileSync(readmePath, updatedReadme, 'utf8');
+    console.log('✔ Updated README.md with clickable Live Demo links.');
+  }
+}
