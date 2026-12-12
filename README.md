@@ -12,8 +12,8 @@ A curated atlas of **single-file HTML5 explorable explanations & engineering coc
 | 1 | **Git Mastery: from first commit to agentic development** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/git-mastery/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/git-mastery/source.html) |
 | 2 | **How a 50 bps RBI Rate Hike Works** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/rbi-rate-hike/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/rbi-rate-hike/source.html) |
 | 3 | **Silicon to AI Factory · Definitive Semiconductor Supply Chain & Physics Atlas (2026)** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/silicon-ai-factory/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/silicon-ai-factory/source.html) |
-| 4 | **The Riemann Hypothesis, from first principles** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/riemann-hypothesis/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/riemann-hypothesis/source.html) |
-| 5 | **The Agentic Architecture Bible (2026) — Engineering Cockpit** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/agentic-architecture-bible/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/agentic-architecture-bible/source.html) |
+| 4 | **The Agentic Architecture Bible (2026) — Engineering Cockpit** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/agentic-architecture-bible/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/agentic-architecture-bible/source.html) |
+| 5 | **The Riemann Hypothesis, from first principles** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/riemann-hypothesis/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/riemann-hypothesis/source.html) |
 
 *(Automatically compiled & browser-verified by GitHub Actions whenever a new `.html` file is added.)*
 <!-- LIVE-3D-DEMOS:END -->
