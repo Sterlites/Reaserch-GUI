@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  build-verify-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -35,12 +35,17 @@ jobs:
         with:
           node-version: 24
 
-      - name: Bundle Three.js Locally on GitHub Runner
+      - name: Install esbuild, Three.js, GSAP & Playwright
         working-directory: .3d-engine
-        run: npm install --no-audit --no-fund
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install chromium
 
-      - name: Compile Self-Hosted 3D Instances & Update README
+      - name: Bundle Single-File 3D Engine & Build All Instances
         run: node .3d-engine/build-instances.mjs
+
+      - name: E2E Headless Browser Verification (Blocks Broken Deploys)
+        run: node .3d-engine/verify-build.mjs
 
       - name: Commit Updated Live Demo Table to README.md
         run: |
@@ -48,14 +53,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if ! git diff --quiet README.md; then
             git add README.md
-            git commit -m "docs: auto-update live 3D demo links in README [skip ci]"
+            git commit -m "docs: auto-update verified 3D demo links in README [skip ci]"
             git push
           fi
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload 3D Instances Artifact
+      - name: Upload Verified 3D Artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
