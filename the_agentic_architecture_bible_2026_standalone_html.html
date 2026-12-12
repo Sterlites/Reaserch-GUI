@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Agentic Architecture Bible (2026) — Engineering Cockpit</title>
+  <meta name="description" content="Comprehensive 2026 engineering cockpit for agentic AI architecture—covering context engineering, multi-agent topologies, tool protocols, memory, and reliability." />
+  <meta name="topic:category" content="AI Systems" />
+  <meta name="topic:tags" content="ai-agents,architecture,llm-systems,engineering" />
+  <meta name="topic:accent" content="#22d3ee" />
+  <meta name="topic:slug" content="agentic-architecture-bible" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307090F'/%3E%3Cpath d='M32 14L16 44h32L32 14z' fill='none' stroke='%2322D3EE' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='14' r='4.5' fill='%23818CF8'/%3E%3Ccircle cx='16' cy='44' r='4.5' fill='%2322D3EE'/%3E%3Ccircle cx='48' cy='44' r='4.5' fill='%2334D399'/%3E%3C/svg%3E" />
   <!-- Optional web fonts with graceful offline system fallbacks -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -136,7 +142,11 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      flex-shrink: 0;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .brand > div {
+      min-width: 0;
     }
 
     .brand-icon {
@@ -155,6 +165,7 @@
     .brand-title-row {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
@@ -181,6 +192,7 @@
       font-family: var(--font-mono);
       font-size: 11px;
       color: var(--text-muted);
+      overflow-wrap: anywhere;
     }
 
     .nav-tabs {
@@ -188,6 +200,8 @@
       align-items: center;
       gap: 4px;
       overflow-x: auto;
+      max-width: 100%;
+      min-width: 0;
       padding: 2px;
       scrollbar-width: none;
     }
@@ -1048,9 +1062,10 @@
       .archetype-grid { grid-template-columns: 1fr; }
       .pipeline-grid { grid-template-columns: 1fr; }
       .grid-4 { grid-template-columns: 1fr; }
-      .header-inner { padding: 10px 14px; }
+      .header-inner { padding: 10px 14px; gap: 10px; }
+      .brand { flex: 1 1 100%; }
       .main-wrap { padding: 16px 14px 48px; }
-      .card { padding: 16px; }
+      .card { padding: 16px; min-width: 0; }
     }
   </style>
 </head>
