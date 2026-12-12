@@ -71,13 +71,7 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
 
-      - name: Configure GitHub Pages
-        id: pages
-        uses: actions/configure-pages@v5
-
       - name: Bundle Single-File 3D Engine & Build All Instances
-        env:
-          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
         env:
           PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: node .3d-engine/build-instances.mjs
