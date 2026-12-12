@@ -1,41 +1,67 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>How a 50 bps RBI Rate Hike Works</title><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>How a 50 bps RBI Rate Hike Works</title>
+<meta name="description" content="Interactive simulator of a 50 bps RBI repo rate hike—exploring real December 2026 policy data, transmission lags, EMIs, bank margins, markets, and inflation.">
+<meta name="topic:category" content="Economics">
+<meta name="topic:tags" content="monetary-policy,rbi,macroeconomics,simulator">
+<meta name="topic:accent" content="#0b7a75">
+<meta name="topic:slug" content="rbi-rate-hike">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1a1c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%234fd1c5' stroke-opacity='.45' stroke-width='2'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='32' font-weight='bold' fill='%234fd1c5'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
+<style>
 :root{--bg:#eef2ef;--card:#fff;--ink:#14263b;--mut:#56657a;--acc:#0b7a75;--bad:#b42318;--ok:#1a7f4b;--line:#d5ddd8;--gold:#9a6200;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1c;--card:#17252a;--ink:#e8f1ee;--mut:#9db1b0;--acc:#4fd1c5;--bad:#ff8a7a;--ok:#6ee7a8;--line:#2a3d41;--gold:#f0c060;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0f1a1c;--card:#17252a;--ink:#e8f1ee;--mut:#9db1b0;--acc:#4fd1c5;--bad:#ff8a7a;--ok:#6ee7a8;--line:#2a3d41;--gold:#f0c060;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);border-bottom:2px solid var(--acc);padding:10px 14px 8px}
-header h1{font:700 1rem Georgia,serif;margin:0 0 2px}.dial{max-width:820px;margin:auto}
-nav{display:flex;gap:6px;overflow-x:auto;margin-top:8px;max-width:820px;margin-inline:auto}
-button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:5px 12px;white-space:nowrap;cursor:pointer}
-button.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
-main{max-width:820px;margin:auto;padding:4px 14px 40px}
-.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:14px 16px;margin:14px 0}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);border-bottom:2px solid var(--acc);padding:12px 18px 10px}
+header h1{font:700 1.05rem Georgia,serif;margin:0 0 4px}
+.dial{max-width:1120px;margin:auto}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;max-width:1120px;margin-inline:auto}
+button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:6px 13px;min-height:34px;white-space:nowrap;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--acc);color:var(--card);border-color:var(--acc);font-weight:600}
+button:focus-visible,input[type=range]:focus-visible,.j:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+main{max-width:1120px;margin:auto;padding:16px 18px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:16px 18px;margin:0;min-width:0}
+.card.real{border-left-color:var(--gold)}
 h2{font:700 1.2rem/1.3 Georgia,serif;margin:0 0 8px}p{margin:.5em 0;max-width:68ch}
-.sl{display:flex;justify-content:space-between;font-size:.88rem;margin-top:10px}input[type=range]{width:100%;height:30px;accent-color:var(--acc)}
-.tr{background:var(--line);border-radius:5px;height:12px;overflow:hidden;margin:2px 0 10px}small{color:var(--mut);font-size:.82rem}.bt{font-size:.88rem;font-weight:600;color:var(--ink);margin-top:4px}.real{border-left-color:var(--gold)}.tag{display:inline-block;font-size:.75rem;font-weight:700;color:var(--bg);background:var(--ink);padding:1px 9px;border-radius:10px;margin-right:6px}.tr i{display:block;height:100%;transition:width .2s}
-
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.k{border:1px solid var(--line);border-radius:6px;padding:8px 10px}.k small{display:block;color:var(--mut);font-size:.78rem}.k b{font-size:1.1rem}
-.j{border-bottom:1px dotted var(--acc);color:var(--acc);cursor:help}.mut{color:var(--mut);font-size:.88rem}.bad{color:var(--bad)}.ok{color:var(--ok)}
-#tip{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:20;font-size:.9rem;max-width:600px;margin:auto}[hidden]{display:none!important}
+.sl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.88rem;margin-top:10px}
+.sl label{cursor:pointer;font-weight:500}
+input[type=range]{width:100%;height:30px;accent-color:var(--acc);cursor:pointer}
+.tr{background:var(--line);border-radius:5px;height:12px;overflow:hidden;margin:2px 0 10px}small{color:var(--mut);font-size:.82rem}.bt{font-size:.88rem;font-weight:600;color:var(--ink);margin-top:4px}.tag{display:inline-block;font-size:.75rem;font-weight:700;color:var(--bg);background:var(--ink);padding:1px 9px;border-radius:10px;margin-right:6px}.tr i{display:block;height:100%;transition:width .2s}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.k{border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}.k small{display:block;color:var(--mut);font-size:.78rem}.k b{font-size:1.1rem}
+.j{border-bottom:1px dotted var(--acc);color:var(--acc);cursor:help;display:inline;padding:0 1px}
+.mut{color:var(--mut);font-size:.88rem}.bad{color:var(--bad)}.ok{color:var(--ok)}
+#tip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;z-index:20;font-size:.9rem;max-width:620px;margin:auto;box-shadow:0 8px 24px rgba(0,0,0,.28)}[hidden]{display:none!important}
 svg{width:100%;height:auto;max-width:100%}.step{border-left:3px solid var(--line);padding-left:10px;margin:4px 0 10px}
-@media(max-width:480px){.g2{grid-template-columns:1fr}}
+.dial-top{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+@media(min-width:900px){
+  main{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:20px 24px 56px}
+  .card{height:100%}
+  .card.real,.card:only-child{grid-column:1 / -1}
+  #d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+  .dial-top{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:16px}
+}
+@media(max-width:480px){
+  header{padding:10px 12px 8px}
+  main{padding:12px 12px 40px;gap:12px}
+  .g2{grid-template-columns:1fr}
+  nav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+}
 </style></head><body>
-<header><div class="dial"><h1>The Policy Dial: what if RBI moves the repo rate?</h1><div id="dh"></div><div class="mut" id="hp"></div><nav id="nav"></nav></div></header>
-<main id="v"></main><div id="tip" hidden></div>
+<header><div class="dial"><h1>The Policy Dial: what if RBI moves the repo rate?</h1><div id="dh"></div><div class="mut" id="hp"></div><nav id="nav" aria-label="Policy sections"></nav></div></header>
+<main id="v"></main><div id="tip" role="status" aria-live="polite" hidden></div>
 <script>
 const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d}),
 L=n=>{const a=Math.abs(n);return (n<0?'−':'')+(a>=1e7?'₹'+f(a/1e7,2)+' crore':a>=1e5?'₹'+f(a/1e5,2)+' lakh':'₹'+f(a))},
 sg=(n,d=2)=>(n>=0?'+':'−')+f(Math.abs(n),d),
-J=(t,d)=>`<span class="j" data-d="${d}">${t}</span>`,
-S=(id,l,a,b,s,v,u='')=>`<div class="sl"><span>${l}</span><b id="${id}v"></b></div><input type="range" id="${id}" min="${a}" max="${b}" step="${s}" value="${v}" data-u="${u}">`,
+J=(t,d)=>`<span class="j" role="button" tabindex="0" aria-expanded="false" data-d="${d}">${t}</span>`,
+S=(id,l,a,b,s,v,u='')=>`<div class="sl"><label for="${id}">${l}</label><b id="${id}v"></b></div><input type="range" id="${id}" min="${a}" max="${b}" step="${s}" value="${v}" data-u="${u}">`,
 V=i=>+$(i).value,H=()=>V('bps')/100,
 emi=(P,r,n)=>{r/=1200;return P*r/(1-Math.pow(1+r,-n))},
 bar=(p,c,t)=>`<div class="bt">${t}</div><div class="tr"><i style="width:${Math.max(1,Math.min(100,p))}%;background:${c}"></i></div>`,
 bp=(y,c,n)=>{let p=100/Math.pow(1+y/100,n);for(let t=1;t<=n;t++)p+=c/Math.pow(1+y/100,t);return p},
 st={tab:0,fx:0},$$=s=>document.querySelectorAll(s);
-const R0=5.5;$('dh').innerHTML=S('bps','Change in repo rate (basis points)',-50,100,5,50,' bps')+'<button data-r="1" style="margin-top:6px">Reset to the real 4 Dec hike (+50 bps)</button>';
+const R0=5.5;$('dh').innerHTML=`<div class="dial-top"><div>${S('bps','Change in repo rate (basis points)',-50,100,5,50,' bps')}</div><button type="button" data-r="1">Reset to the real 4 Dec hike (+50 bps)</button></div>`;
 const T=[
 {n:'1 Basics',h:()=>`<div class="card real"><h2>What happened today</h2><p><span class="tag">Real data</span>On <b>4 December 2026</b>, RBI’s Monetary Policy Committee raised the repo rate by <b>50 bps, from 5.50% to 6.00%</b> (five of six members backed 50 bps). Retail inflation was <b>6.09% in October</b>, above RBI’s 6% upper limit. RBI now projects FY27 inflation of 5.3% and growth of 7.5%. Every tab starts from these real numbers; household and company examples are marked as examples.</p></div><div class="card"><h2>Two numbers that look alike</h2><p>A ${J('basis point (bps)','One hundredth of a percentage point. 100 bps = 1 percentage point. Bankers use it so nobody asks “half a percent of what?”.')} is a tiny unit. <b>50 bps = 0.50 percentage points.</b> It is not 50 percentage points. Drag the dial above and compare the two readings starting from the real pre-hike repo rate of 5.50%.</p><div id="a1"></div></div>
 <div class="card"><h2>What the repo rate really is</h2><p>Picture an onion mandi. Farmers sell to wholesalers, and your kirana adds a margin before you pay. The ${J('repo rate','The interest rate at which RBI lends overnight money to banks, against government bonds as collateral.')} is the <b>wholesale price of money</b>. Banks borrow from RBI at this price, add their margin, and that becomes every loan and deposit rate you see.</p><p>RBI uses it as a valve on ${J('liquidity','Ready cash flowing around the banking system. More liquidity means cheaper, easier borrowing.')}: dearer money cools spending, cheaper money warms it.</p></div>
@@ -45,7 +71,7 @@ const i=V('inf'),a=R0-i,b=R0+h-i,m=x=>x<-.05?'Negative: prices rise faster than 
 {n:'2 Domino chain',h:()=>`<div class="card"><h2>From announcement to your kitchen</h2><p>A hike does not hit everywhere at once. Slide through time and watch each link in the chain activate. The effect on ${J('inflation','Yearly rise in prices.')} arrives last, which is why economists talk about ${J('policy lag','The delay between a rate decision and its full effect on prices and jobs, typically 2–4 quarters.')}.</p>${S('mo','Months since announcement',0,18,1,3,' mo')}<div id="d"></div></div>`,
 u(){const m=V('mo'),D=[['RBI announces the new repo rate','MPC vote, markets react same day',0,.2],['Banks’ own funding costs rise','Overnight and short-term borrowing reprice',0,1],['Floating loan rates reset',J('EBLR','External Benchmark Lending Rate: lenders link floating loans to the repo rate, so they move together.')+' loans reset within about a quarter',0,3],['Your EMI or tenure changes','Home and car loan statements update',1,3],['FD and savings rates creep up','Banks pass this on slowly, only when they need deposits',1,10],['Households cut back','Dearer credit, so big purchases get postponed',2,6],['Firms delay capex and hiring','Expansion plans are re-priced',4,9],['Inflation actually cools','Demand slows enough to ease price pressure',6,12]];
 $('d').innerHTML=D.map(x=>{const p=Math.max(0,Math.min(1,(m-x[2])/x[3]));return `<div class="step"><b>${x[0]}</b><div class="mut">${x[1]}</div>${bar(p*100,p>=1?'var(--ok)':'var(--acc)',f(p*100)+'% done')}</div>`}).join('')}},
-{n:'3 Your wallet',h:()=>`<div class="card"><h2>Same hike, opposite feelings</h2><p><span class="tag">Example household</span>The hike is real; the loan is a typical example you can change. Banks pass hikes to loans fast, but to FDs slowly. Test a floating loan, then see two very different households.</p><button data-k="fx" data-v="0" class="on">Floating-rate loan</button> <button data-k="fx" data-v="1">Fixed-rate loan</button>${S('ln','Loan outstanding',10,150,5,50,' lakh')}${S('yr','Years left',5,30,1,20,' yrs')}${S('rt','Current loan rate',7,11,.1,8.5,'%')}${S('fp','Share of hike banks pass on to FDs',0,100,5,40,'%')}<div id="o"></div></div>`,
+{n:'3 Your wallet',h:()=>`<div class="card"><h2>Same hike, opposite feelings</h2><p><span class="tag">Example household</span>The hike is real; the loan is a typical example you can change. Banks pass hikes to loans fast, but to FDs slowly. Test a floating loan, then see two very different households.</p><button type="button" data-k="fx" data-v="0" class="on" aria-pressed="true">Floating-rate loan</button> <button type="button" data-k="fx" data-v="1" aria-pressed="false">Fixed-rate loan</button>${S('ln','Loan outstanding',10,150,5,50,' lakh')}${S('yr','Years left',5,30,1,20,' yrs')}${S('rt','Current loan rate',7,11,.1,8.5,'%')}${S('fp','Share of hike banks pass on to FDs',0,100,5,40,'%')}<div id="o"></div></div>`,
 u(){const P=V('ln')*1e5,n=V('yr')*12,r=V('rt'),h=H(),fx=st.fx,e0=emi(P,r,n),e1=emi(P,r+h,n),d=fx?0:e1-e0;let x=0,ti=0;if(!fx){const q=(r+h)/1200;x=-Math.log(1-P*q/e0)/Math.log(1+q)-n;ti=e0*x}
 const fd=30e5*h/100*V('fp')/100/12;$('o').innerHTML=`<div class="g2"><div class="k"><small>EMI now</small><b>₹${f(e0)}</b></div><div class="k"><small>EMI after</small><b class="${d>0?'bad':''}">₹${f(e0+d)}</b></div></div>`+(fx?`<p><b>Fixed rate:</b> your EMI does not move today. The catch: a neighbour taking a new loan pays ₹${f(e1-e0)} more per month, and if rates later fall you stay stuck unless you pay to switch.</p>`:`<p><b>Or keep your EMI:</b> ${x>=0?`many banks quietly stretch the tenure by about <b>${f(x)} months</b> instead, adding about <b>${L(ti)}</b> of extra interest over time.`:`the loan would finish about <b>${f(-x)} months</b> sooner, saving about <b>${L(-ti)}</b> of interest.`}</p>`)+`<div class="g2"><div class="k"><small>Salaried borrower</small><b class="${d>0?'bad':''}">${sg(-d,0)} ₹/month</b><div class="mut">Pays more every month, starting now.</div></div><div class="k"><small>Retiree with ₹30 lakh in FDs</small><b class="${fd>0?'ok':'bad'}">${sg(fd,0)} ₹/month</b><div class="mut">Gains only when FDs renew, and only the passed-on share. Meanwhile their food and medicine bills keep rising.</div></div></div>`}},
 {n:'4 Banks',h:()=>`<div class="card"><h2>The intermediary’s margin</h2><p>A bank buys money (deposits) and resells it (loans). Its profit is ${J('NIM','Net Interest Margin: interest earned on loans minus interest paid on deposits, as a % of assets.')} (illustrative start: loans earn 9.0%, funds cost 5.5%, so NIM is 3.5%). Loans reprice quickly but deposits lag, so margins first widen, then get squeezed as depositors demand more.</p>${S('lp','Share of hike passed to loans',0,100,5,100,'%')}${S('dp','Share of hike eventually passed to deposits',0,100,5,80,'%')}${S('bm','Months after the hike',0,18,1,6,' mo')}<div id="n"></div></div>
@@ -67,11 +93,33 @@ const gap0=R0-V('us'),inr=92.9*(1-.007*(h-.5)+.01*V('rk')),bill=1.8e9*V('cr')*in
 <div class="card"><h2>Take away</h2><p>1. 50 bps is half a percentage point. 2. Repo is the wholesale price of money. 3. Loans reprice quickly, savings slowly. 4. Bond prices fall as yields rise. 5. Borrowers and companies feel it first, inflation last.</p></div>`,
 u(){const h=H(),ex=V('wc')*1e5*h/100,pr=V('tv')*1e7*.05;$('m').innerHTML=`<div class="g2"><div class="k"><small>Extra interest per year</small><b class="bad">${L(ex)}</b></div><div class="k"><small>Share of a 5% profit margin</small><b class="bad">${f(ex/pr*100,1)}%</b></div></div><p class="mut">A thin-margin firm also faces slower customer payments, so it borrows even more.</p>`;
 const mx=r=>V('eb')*(1-Math.pow(1+r/1200,-240))/(r/1200),a=mx(8.5),b=mx(8.5+h);$('hs').innerHTML=`<div class="g2"><div class="k"><small>Loan you can afford, 20 yrs</small><b>${L(a)}</b></div><div class="k"><small>After the move</small><b class="${b<a?'bad':'ok'}">${L(b)} (${sg((b/a-1)*100,1)}%)</b></div></div>`;
-const A=.8*h,e=q=>A/(1+Math.exp(-(q-3.5)*1.2)),X=q=>20+q*36,Y=v=>118-(v-5)*70;let pts='';for(let q=0;q<=8;q++)pts+=X(q)+','+Y(6.09-e(q))+' ';$('lg').innerHTML=`<svg viewBox="0 0 320 140"><line x1="20" x2="310" y1="${Y(6.09)}" y2="${Y(6.09)}" stroke="var(--mut)" stroke-dasharray="4"/><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="3"/><text x="22" y="${Y(6.09)-5}" font-size="10" style="fill:var(--mut)">no hike: stays at 6.09%</text><text x="22" y="134" font-size="10" style="fill:var(--ink)">quarters 0 to 8 after the hike: inflation falls to ${f(6.09-e(8),2)}%</text></svg>`}}];
-function go(i){st.tab=i;$('v').innerHTML=T[i].h();$$('#nav button').forEach((b,j)=>b.classList.toggle('on',j==i));upd();scrollTo(0,0)}
-function upd(){$$('input[type=range]').forEach(i=>{const x=$(i.id+'v');if(x)x.textContent=(i.id=='bps'&&+i.value>0?'+':'')+(+i.value>=1e4?f(+i.value):i.value)+(i.dataset.u||'')});const h=H();$('hp').textContent=`Repo rate: ${f(R0,2)}% → ${f(R0+h,2)}% (${h>0?'hike':h<0?'cut':'no change'} of ${f(Math.abs(h),2)} percentage points)${V('bps')==50?'. This matches the real 4 Dec 2026 decision.':''}`;$$('[data-k]').forEach(x=>x.classList.toggle('on',st[x.dataset.k]==+x.dataset.v));T[st.tab].u()}
-$('nav').innerHTML=T.map((t,i)=>`<button onclick="go(${i})">${t.n}</button>`).join('');
+const A=.8*h,e=q=>A/(1+Math.exp(-(q-3.5)*1.2)),X=q=>20+q*36,Y=v=>118-(v-5)*70;let pts='';for(let q=0;q<=8;q++)pts+=X(q)+','+Y(6.09-e(q))+' ';$('lg').innerHTML=`<svg viewBox="0 0 320 140" role="img" aria-label="Projected inflation path over 8 quarters"><line x1="20" x2="310" y1="${Y(6.09)}" y2="${Y(6.09)}" stroke="var(--mut)" stroke-dasharray="4"/><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="3"/><text x="22" y="${Y(6.09)-5}" font-size="10" style="fill:var(--mut)">no hike: stays at 6.09%</text><text x="22" y="134" font-size="10" style="fill:var(--ink)">quarters 0 to 8 after the hike: inflation falls to ${f(6.09-e(8),2)}%</text></svg>`}}];
+let activeGlossary=null;
+function closeTip(restoreFocus=false){
+  const t=$('tip');
+  t.hidden=true;
+  $$('.j[aria-expanded="true"]').forEach(el=>el.setAttribute('aria-expanded','false'));
+  if(restoreFocus&&activeGlossary&&document.contains(activeGlossary))activeGlossary.focus();
+  activeGlossary=null;
+}
+function toggleGlossary(el){
+  const t=$('tip');
+  const alreadyOpen=!t.hidden&&activeGlossary===el;
+  closeTip(false);
+  if(!alreadyOpen){
+    t.textContent=el.dataset.d;
+    t.hidden=false;
+    el.setAttribute('aria-expanded','true');
+    activeGlossary=el;
+  }
+}
+function go(i){st.tab=i;closeTip(false);$('v').innerHTML=T[i].h();$$('#nav button').forEach((b,j)=>{const on=j===i;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});upd();scrollTo(0,0)}
+function upd(){$$('input[type=range]').forEach(i=>{const x=$(i.id+'v');if(x)x.textContent=(i.id=='bps'&&+i.value>0?'+':'')+(+i.value>=1e4?f(+i.value):i.value)+(i.dataset.u||'')});const h=H();$('hp').textContent=`Repo rate: ${f(R0,2)}% → ${f(R0+h,2)}% (${h>0?'hike':h<0?'cut':'no change'} of ${f(Math.abs(h),2)} percentage points)${V('bps')==50?'. This matches the real 4 Dec 2026 decision.':''}`;$$('[data-k]').forEach(x=>{const on=st[x.dataset.k]==+x.dataset.v;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});T[st.tab].u()}
+$('nav').innerHTML=T.map((t,i)=>`<button type="button" data-tab="${i}">${t.n}</button>`).join('');
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(+b.dataset.tab)});
 document.addEventListener('input',upd);
-document.addEventListener('click',e=>{const t=$('tip'),j=e.target.closest('.j'),b=e.target.closest('[data-k]');if(j){t.textContent=j.dataset.d;t.hidden=false}else t.hidden=true;if(e.target.closest('[data-r]')){$('bps').value=50;upd()}if(b){st[b.dataset.k]=+b.dataset.v;$$('[data-k="'+b.dataset.k+'"]').forEach(x=>x.classList.toggle('on',x==b));upd()}});
+document.addEventListener('click',e=>{const j=e.target.closest('.j'),b=e.target.closest('[data-k]');if(j){toggleGlossary(j);return}else if(!e.target.closest('#tip')){closeTip(false)}if(e.target.closest('[data-r]')){$('bps').value=50;upd()}if(b){st[b.dataset.k]=+b.dataset.v;upd()}});
+document.addEventListener('keydown',e=>{const j=e.target.closest('.j');if(e.key==='Escape'&&!$('tip').hidden){e.preventDefault();closeTip(true);return}if(!j)return;if(e.key==='Enter'){e.preventDefault();toggleGlossary(j)}else if(e.key===' '){e.preventDefault()}});
+document.addEventListener('keyup',e=>{const j=e.target.closest('.j');if(j&&e.key===' '){e.preventDefault();toggleGlossary(j)}});
 go(0);
 </script></body></html>

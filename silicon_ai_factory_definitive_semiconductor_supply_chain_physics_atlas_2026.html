@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Silicon to AI Factory · Definitive Semiconductor Supply Chain &amp; Physics Atlas (2026)</title>
+<meta name="description" content="Interactive 2026 semiconductor supply chain and physics atlas—covering 12 manufacturing stages, lithography optics, chiplet yield economics, geopolitics, and company dossiers.">
+<meta name="topic:category" content="Semiconductors">
+<meta name="topic:tags" content="semiconductors,lithography,ai-hardware,supply-chain">
+<meta name="topic:accent" content="#38bdf8">
+<meta name="topic:slug" content="silicon-ai-factory">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090d15'/%3E%3Crect x='14' y='14' width='36' height='36' rx='6' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Crect x='24' y='24' width='16' height='16' rx='2' fill='%2338bdf8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
@@ -1996,8 +2002,98 @@ const state = {
   dosFilter: "all", dosSearch: "", labFilter: "all"
 };
 
-let econChartInst = null, yieldChartInst = null, dosChartInst = null;
+let econChartInst = null, yieldChartInst = null, dosChartInst = null, activeDossierName = null;
 const $ = s => document.querySelector(s);
+
+function escSvg(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function mountFallbackSvg(canvasEl, svgMarkup) {
+  if (!canvasEl || !canvasEl.parentElement) return;
+  canvasEl.style.display = "none";
+  let wrap = canvasEl.parentElement.querySelector(".fallback-chart-wrap");
+  if (!wrap) {
+    wrap = document.createElement("div");
+    wrap.className = "fallback-chart-wrap";
+    wrap.style.cssText = "width:100%;height:100%;display:flex;align-items:center;justify-content:center;";
+    canvasEl.parentElement.appendChild(wrap);
+  }
+  wrap.innerHTML = svgMarkup;
+}
+
+function renderFallbackBarChart(canvasEl, { labels, values, colors, formatTick, formatValue, ariaLabel, height = 220 }) {
+  const isLight = state.theme === "light";
+  const textCol = isLight ? "#475569" : "#cbd5e1";
+  const gridCol = isLight ? "rgba(15,23,42,0.10)" : "rgba(255,255,255,0.10)";
+  const W = 640, H = height;
+  const pad = { top: 24, right: 16, bottom: 44, left: 56 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+  const maxVal = Math.max(1, ...values.map(v => Math.max(0, v))) * 1.12;
+  const ticks = 4;
+
+  let gridSvg = "";
+  for (let i = 0; i <= ticks; i++) {
+    const val = (maxVal / ticks) * i;
+    const y = pad.top + plotH - (val / maxVal) * plotH;
+    gridSvg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="${gridCol}" stroke-width="1"/>`;
+    gridSvg += `<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${textCol}" font-size="11" font-family="JetBrains Mono, monospace">${escSvg(formatTick(val))}</text>`;
+  }
+
+  const slotW = plotW / Math.max(1, labels.length);
+  const barW = Math.min(68, slotW * 0.56);
+  let barsSvg = "";
+  labels.forEach((lbl, i) => {
+    const val = Math.max(0, values[i] || 0);
+    const bh = (val / maxVal) * plotH;
+    const cx = pad.left + slotW * (i + 0.5);
+    const bx = cx - barW / 2;
+    const by = pad.top + plotH - bh;
+    const col = Array.isArray(colors) ? (colors[i % colors.length]) : colors;
+    barsSvg += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, bh).toFixed(1)}" rx="6" fill="${col}"/>`;
+    barsSvg += `<text x="${cx.toFixed(1)}" y="${Math.max(14, by - 6).toFixed(1)}" text-anchor="middle" fill="${textCol}" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">${escSvg(formatValue(values[i]))}</text>`;
+    const shortLbl = lbl.length > 18 ? lbl.slice(0, 17) + "…" : lbl;
+    barsSvg += `<text x="${cx.toFixed(1)}" y="${H - 16}" text-anchor="middle" fill="${textCol}" font-size="11" font-family="IBM Plex Sans, system-ui, sans-serif">${escSvg(shortLbl)}</text>`;
+  });
+
+  mountFallbackSvg(canvasEl, `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="${escSvg(ariaLabel)}" style="display:block;max-height:100%">${gridSvg}${barsSvg}</svg>`);
+}
+
+function renderFallbackLineChart(canvasEl, { labels, values, title, lineColor = "#fbbf24", fillColor = "rgba(251,191,36,0.16)", ariaLabel, height = 190 }) {
+  const isLight = state.theme === "light";
+  const textCol = isLight ? "#475569" : "#cbd5e1";
+  const gridCol = isLight ? "rgba(15,23,42,0.10)" : "rgba(255,255,255,0.10)";
+  const W = 640, H = height;
+  const pad = { top: 28, right: 20, bottom: 34, left: 46 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  let gridSvg = `<text x="${pad.left}" y="16" fill="${textCol}" font-size="11.5" font-weight="600" font-family="IBM Plex Sans, system-ui, sans-serif">${escSvg(title)}</text>`;
+  [0, 25, 50, 75, 100].forEach(pct => {
+    const y = pad.top + plotH - (pct / 100) * plotH;
+    gridSvg += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="${gridCol}" stroke-width="1"/>`;
+    gridSvg += `<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="${textCol}" font-size="10.5" font-family="JetBrains Mono, monospace">${pct}%</text>`;
+  });
+
+  const pts = values.map((v, i) => {
+    const x = pad.left + (i / Math.max(1, values.length - 1)) * plotW;
+    const y = pad.top + plotH - (Math.max(0, Math.min(100, v)) / 100) * plotH;
+    return [x, y, v, labels[i]];
+  });
+
+  const linePath = pts.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+  const areaPath = `${linePath} L${pts[pts.length - 1][0].toFixed(1)} ${(pad.top + plotH).toFixed(1)} L${pts[0][0].toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`;
+
+  let ptsSvg = "";
+  pts.forEach(([x, y, v, lbl]) => {
+    ptsSvg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${lineColor}"/>`;
+    ptsSvg += `<text x="${x.toFixed(1)}" y="${Math.max(pad.top + 10, y - 8).toFixed(1)}" text-anchor="middle" fill="${textCol}" font-size="10" font-family="JetBrains Mono, monospace">${v}%</text>`;
+    ptsSvg += `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="${textCol}" font-size="10" font-family="JetBrains Mono, monospace">${escSvg(lbl)}</text>`;
+  });
+
+  mountFallbackSvg(canvasEl, `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="${escSvg(ariaLabel)}" style="display:block;max-height:100%">${gridSvg}<path d="${areaPath}" fill="${fillColor}"/><path d="${linePath}" fill="none" stroke="${lineColor}" stroke-width="2.5" stroke-linejoin="round"/>${ptsSvg}</svg>`);
+}
 const $$ = s => [...document.querySelectorAll(s)];
 const canon = n => n === "Samsung Foundry" ? "Samsung" : n;
 const getPlayers = (st, i) => (i === 3 && state.step4Sub === "optics") ? st.pAlt : (i === 8 && state.step9Sub === "osat") ? st.pAlt : st.p;
@@ -2022,6 +2118,7 @@ function applyTheme() {
   try { localStorage.setItem("s2g_sota_theme", state.theme); } catch (e) {}
   if (state.tab === "economics") renderEconomics();
   if (state.tab === "physics") renderChipletLab();
+  if (activeDossierName && $("#dosModal").classList.contains("open")) openDossier(activeDossierName);
 }
 
 function switchTab(tab, updateHash = true) {
@@ -2226,6 +2323,16 @@ function renderEconomics() {
         }
       }
     });
+  } else {
+    renderFallbackBarChart($("#econChart"), {
+      labels: ["Logic Die", "HBM Stacks", "CoWoS Pkg", "Test & Sub.", "NVDA Margin"],
+      values: [...e.bom, e.asp - bomTot],
+      colors: ["#34d399", "#fb923c", "#38bdf8", "#c084fc", "#fbbf24"],
+      formatTick: v => "$" + (v >= 1000 ? Math.round(v / 1000) + "K" : Math.round(v)),
+      formatValue: v => "$" + (v >= 1000 ? (v / 1000).toFixed(1) + "K" : v),
+      ariaLabel: "GPU BOM versus system value capture in dollars per GPU",
+      height: 260
+    });
   }
 }
 
@@ -2279,8 +2386,9 @@ function renderChipletLab() {
   `;
   $("#waferDuo").innerHTML = miniWaferSvg(area, monoY, `1× Monolithic (${area} mm²)`) + miniWaferSvg(chipArea, chipY, `2× Chiplet (${Math.round(chipArea)} mm² ea)`);
 
+  const areas = [150, 250, 350, 450, 550, 650, 750, 858];
+  const yieldData = areas.map(a => +(calcMurphy(d0, a) * 100).toFixed(1));
   if (typeof Chart !== "undefined") {
-    const areas = [150, 250, 350, 450, 550, 650, 750, 858];
     const isLight = state.theme === "light";
     const textCol = isLight ? "#475569" : "#cbd5e1";
     const gridCol = isLight ? "rgba(15,23,42,.08)" : "rgba(255,255,255,.08)";
@@ -2289,7 +2397,7 @@ function renderChipletLab() {
       type: "line",
       data: {
         labels: areas.map(a => a + "mm²"),
-        datasets: [{ label: `Murphy Yield at D₀=${d0.toFixed(2)}`, data: areas.map(a => +(calcMurphy(d0, a) * 100).toFixed(1)), borderColor: "#fbbf24", backgroundColor: "rgba(251,191,36,.14)", fill: true, tension: 0.3 }]
+        datasets: [{ label: `Murphy Yield at D₀=${d0.toFixed(2)}`, data: yieldData, borderColor: "#fbbf24", backgroundColor: "rgba(251,191,36,.14)", fill: true, tension: 0.3 }]
       },
       options: {
         responsive: true, maintainAspectRatio: false,
@@ -2299,6 +2407,14 @@ function renderChipletLab() {
           y: { min: 0, max: 100, ticks: { color: textCol, font: { size: 11, family: "JetBrains Mono" }, callback: v => v + "%" }, grid: { color: gridCol } }
         }
       }
+    });
+  } else {
+    renderFallbackLineChart($("#yieldChart"), {
+      labels: areas.map(a => a + "mm²"),
+      values: yieldData,
+      title: `Murphy Yield at D₀=${d0.toFixed(2)}`,
+      ariaLabel: `Murphy defect yield curve across die areas at defect density ${d0.toFixed(2)}`,
+      height: 190
     });
   }
 }
@@ -2492,6 +2608,7 @@ function renderDossierDir() {
 
 function openDossier(name) {
   const d = DOS[name]; if (!d) return;
+  activeDossierName = name;
   const cn = canon(name);
   $("#dosModalBody").innerHTML = `
     <div class="modal-head">
@@ -2513,14 +2630,26 @@ function openDossier(name) {
     ${d.dem ? "" : `<div style="margin-top:16px"><button class="btn btn-amber" data-stress-go="${cn}">Simulate ${cn} Offline in War-Room →</button></div>`}
   `;
   $("#dosModal").classList.add("open");
-  if (d.h && typeof Chart !== "undefined") {
-    const isLight = state.theme === "light", tc = isLight ? "#475569" : "#cbd5e1", gc = isLight ? "rgba(15,23,42,.08)" : "rgba(255,255,255,.08)";
-    if (dosChartInst) dosChartInst.destroy();
-    dosChartInst = new Chart($("#dosChart"), {
-      type: "bar",
-      data: { labels: d.h.l, datasets: [{ data: d.h.v, backgroundColor: C[d.cty][1], borderRadius: 6 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tc, font: { size: 11, family: "IBM Plex Sans" } }, grid: { display: false } }, y: { ticks: { color: tc, font: { size: 11, family: "JetBrains Mono" } }, grid: { color: gc } } } }
-    });
+  if (d.h) {
+    if (typeof Chart !== "undefined") {
+      const isLight = state.theme === "light", tc = isLight ? "#475569" : "#cbd5e1", gc = isLight ? "rgba(15,23,42,.08)" : "rgba(255,255,255,.08)";
+      if (dosChartInst) dosChartInst.destroy();
+      dosChartInst = new Chart($("#dosChart"), {
+        type: "bar",
+        data: { labels: d.h.l, datasets: [{ data: d.h.v, backgroundColor: C[d.cty][1], borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tc, font: { size: 11, family: "IBM Plex Sans" } }, grid: { display: false } }, y: { ticks: { color: tc, font: { size: 11, family: "JetBrains Mono" } }, grid: { color: gc } } } }
+      });
+    } else {
+      renderFallbackBarChart($("#dosChart"), {
+        labels: d.h.l,
+        values: d.h.v,
+        colors: C[d.cty][1],
+        formatTick: v => Number.isInteger(v) ? String(v) : v.toFixed(1),
+        formatValue: v => Number.isInteger(v) ? String(v) : v.toFixed(1),
+        ariaLabel: `${name} historical metrics: ${d.h.u}`,
+        height: 175
+      });
+    }
   }
 }
 
@@ -2543,7 +2672,7 @@ function renderCmdResults(q = "") {
 }
 
 function openCmd() { $("#cmdModal").classList.add("open"); $("#cmdInput").value = ""; renderCmdResults(""); setTimeout(() => $("#cmdInput").focus(), 40); }
-function closeModals() { $("#dosModal").classList.remove("open"); $("#cmdModal").classList.remove("open"); }
+function closeModals() { activeDossierName = null; $("#dosModal").classList.remove("open"); $("#cmdModal").classList.remove("open"); }
 function goStep(i) { state.cur = Math.max(0, Math.min(S.length - 1, i)); renderTopo(); renderDetail(); }
 
 // KEYBOARD TAB NAVIGATION (ARIA compliant roving tabindex)
