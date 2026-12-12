@@ -1,0 +1,69 @@
+name: Propose a Research GUI Topic
+description: Suggest a new explorable explanation or engineering cockpit for the Sterlites Interactive Research GUI Atlas.
+title: "[Topic]: "
+labels: ["topic-proposal", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing a new interactive topic for the **Sterlites Interactive Research GUI Atlas**!
+        Share the core concept, interactive controls, and primary sources below.
+
+  - type: input
+    id: topic-title
+    attributes:
+      label: Topic Title
+      description: Clear, descriptive title for the explorable explanation or cockpit.
+      placeholder: e.g., How Transformer KV Caching Works, from first principles
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Mathematics & Physics
+        - Systems & AI Engineering
+        - Economics & Policy
+        - Developer Tooling
+        - Hardware & Semiconductors
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: suggested-slug
+    attributes:
+      label: Suggested Short Slug
+      description: Lowercase kebab-case slug for `/instances/<slug>/`.
+      placeholder: e.g., transformer-kv-cache
+    validations:
+      required: false
+
+  - type: textarea
+    id: concept-summary
+    attributes:
+      label: Core Thesis & Depth Levels
+      description: What mental models, equations, or system mechanics should it teach (e.g., First Principles, STEM, Researcher)?
+      placeholder: Outline the narrative chapters or cockpit panels...
+    validations:
+      required: true
+
+  - type: textarea
+    id: interactive-widgets
+    attributes:
+      label: Interactive Visualizations & Controls
+      description: Describe sliders, simulators, charts, or step-by-step explorable widgets that make the topic click.
+      placeholder: e.g., Interactive memory-bandwidth vs sequence-length simulator with live latency breakdown...
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Primary References & Data Sources
+      description: Papers, official docs, datasets, or benchmarks to ground real numbers and citations.
+      placeholder: Links to papers, specs, or empirical datasets...
+    validations:
+      required: false

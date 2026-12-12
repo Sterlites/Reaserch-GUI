@@ -3,10 +3,13 @@ name: Spin Up 3D HTML Instances
 on:
   push:
     branches:
-      - super-se-upar
       - main
-    paths-ignore:
-      - 'README.md'
+      - super-se-upar
+    paths:
+      - '*.html'
+      - 'topics/**/*.html'
+      - '.3d-engine/**'
+      - '.github/workflows/deploy-3d-instances.yml'
   workflow_dispatch:
 
 permissions:
@@ -35,11 +38,34 @@ jobs:
         with:
           node-version: 24
 
+      - name: Cache npm Dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('.3d-engine/package-lock.json', '.3d-engine/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
       - name: Install esbuild, Three.js, GSAP & Playwright
         working-directory: .3d-engine
         run: |
-          npm install --no-audit --no-fund
-          npx playwright install chromium
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Cache Playwright Browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('.3d-engine/package-lock.json', '.3d-engine/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
+      - name: Install Playwright Chromium
+        working-directory: .3d-engine
+        run: npx playwright install chromium
 
       - name: Configure GitHub Pages
         id: pages
