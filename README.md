@@ -1,4 +1,6 @@
-# Silicon to AI Factory Â· Definitive Semiconductor Supply Chain &amp; Physics Atlas (2026)
+# Sterlites Interactive Research GUI Atlas
+
+A curated atlas of **single-file HTML5 explorable explanations & engineering cockpits** — built to work instantaneously offline (`file://`), stand alone as downloadable `.html` artifacts, and run inside an interactive Three.js + CSS3D spatial atlas on GitHub Pages.
 
 <!-- LIVE-3D-DEMOS:START -->
 ## Live Interactive 3D Demos (Hosted on GitHub Pages)
@@ -8,28 +10,64 @@
 | # | Interactive Research GUI | 3D Spatial Instance | Direct Fullscreen HTML |
 | :-: | :--- | :---: | :---: |
 | 1 | **Git Mastery: from first commit to agentic development** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/git-mastery/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/git-mastery/source.html) |
-| 2 | **How a 50 bps RBI Rate Hike Works** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/how-a-50-bps-rbi-rate-hike-works/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/how-a-50-bps-rbi-rate-hike-works/source.html) |
-| 3 | **Silicon to AI Factory · Definitive Semiconductor Supply Chain &amp; Physics Atlas (2026)** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/silicon-ai-factory-definitive-semiconductor-supply-chain-physics-atlas-2026/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/silicon-ai-factory-definitive-semiconductor-supply-chain-physics-atlas-2026/source.html) |
-| 4 | **The Riemann Hypothesis, from first principles** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/the-riemann-hypothesis-from-first-principles/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/the-riemann-hypothesis-from-first-principles/source.html) |
-| 5 | **The Agentic Architecture Bible (2026) — Engineering Cockpit** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/the-agentic-architecture-bible-2026-standalone-html/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/the-agentic-architecture-bible-2026-standalone-html/source.html) |
+| 2 | **How a 50 bps RBI Rate Hike Works** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/rbi-rate-hike/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/rbi-rate-hike/source.html) |
+| 3 | **Silicon to AI Factory · Definitive Semiconductor Supply Chain & Physics Atlas (2026)** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/silicon-ai-factory/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/silicon-ai-factory/source.html) |
+| 4 | **The Riemann Hypothesis, from first principles** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/riemann-hypothesis/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/riemann-hypothesis/source.html) |
+| 5 | **The Agentic Architecture Bible (2026) — Engineering Cockpit** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/agentic-architecture-bible/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/agentic-architecture-bible/source.html) |
 
 *(Automatically compiled & browser-verified by GitHub Actions whenever a new `.html` file is added.)*
 <!-- LIVE-3D-DEMOS:END -->
 
-Silicon to AI Factory Â· Definitive Semiconductor Supply Chain &amp; Physics Atlas (2026) — built with HTML5 by Sterlites.com
+## Architecture & Highlights
+
+- **Single-File HTML5 Artifacts:** Every research GUI is a self-contained `.html` file (inline CSS, inline JS, inline SVG favicon) that opens directly from disk (`file://`) or as a standalone web app with zero build step required by the reader.
+- **3D Spatial Atlas Engine (`.3d-engine`):** Bundles Three.js (`CSS3DRenderer` + `WebGLRenderer`) and GSAP into a single `viewer.bundle.js`, wrapping each topic in an interactive 3D monolith view with keyboard shortcuts, `1:1` docked mode, touch-safe mobile controls, and direct HTML download.
+- **Automated E2E Browser Gate:** Every push and pull request builds `dist/`, captures 1200×630 previews, and runs headless Chromium verification across desktop and mobile viewports before publishing.
+
+## Add a New Topic in 30 Seconds
+
+You can contribute a new research GUI either by scaffolding one with the CLI or by dropping an existing self-contained `.html` file into the repository:
+
+1. **Install engine dependencies (once):**
+
+   ```bash
+   git clone https://github.com/Sterlites/Reaserch-GUI.git
+   cd Reaserch-GUI/.3d-engine
+   npm install
+   npx playwright install chromium
+   ```
+
+2. **Scaffold a new single-file topic (or drop a single `.html` file into `topics/` or the repo root):**
+
+   ```bash
+   npm run new -- my-topic-slug
+   ```
+
+   Already have a self-contained `.html` file? Drop it directly into `topics/my-topic-slug.html` (or the repository root) and include the `<meta name="topic:*">` tags described in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+3. **Preview locally in the 3D Spatial Hub:**
+
+   ```bash
+   npm run preview
+   ```
+
+4. **Verify desktop, mobile, and offline behavior before committing:**
+
+   ```bash
+   npm run verify
+   ```
+
+   Once pushed or merged into `main` / `super-se-upar`, GitHub Actions automatically compiles `dist/`, verifies every instance in headless Chromium, updates the live demo table above, and deploys to GitHub Pages.
 
 ## Tech Stack
 
-- **HTML5**
+- **Authoring Format:** Zero-dependency Single-File HTML5 (inline CSS, vanilla JavaScript, Canvas/SVG visualizations)
+- **3D Spatial Engine:** Three.js (`CSS3DRenderer`, `WebGLRenderer`), GSAP, esbuild
+- **Verification & CI:** Node.js 24, Playwright (headless Chromium), GitHub Actions & GitHub Pages
 
-## Getting Started
+## Contributing
 
-```bash
-git clone https://github.com/Sterlites/Reaserch-GUI.git
-cd Reaserch-GUI
-```
-
-Open `index.html` in your browser to launch the interface.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the Single-File HTML contract, `<meta name="topic:*">` metadata specification, offline-first checklist, and pull request workflow.
 
 ## Credits & Author
 

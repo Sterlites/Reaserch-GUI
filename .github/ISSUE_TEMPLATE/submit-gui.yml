@@ -1,0 +1,84 @@
+name: Submit an Interactive Research GUI
+description: Submit or track a self-contained single-file HTML5 Research GUI for inclusion in the 3D Spatial Atlas.
+title: "[Submit GUI]: "
+labels: ["gui-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit a new **single-file HTML5** interactive research GUI or engineering cockpit.
+        Please review [CONTRIBUTING.md](../../CONTRIBUTING.md) before opening a PR.
+
+  - type: input
+    id: gui-title
+    attributes:
+      label: GUI Title
+      description: Exact `<title>` of the HTML document.
+      placeholder: e.g., Transformer KV Caching — Memory & Latency Cockpit
+    validations:
+      required: true
+
+  - type: input
+    id: topic-slug
+    attributes:
+      label: Topic Slug (`meta name="topic:slug"`)
+      description: Short URL-safe kebab-case slug.
+      placeholder: e.g., transformer-kv-cache
+    validations:
+      required: true
+
+  - type: dropdown
+    id: topic-category
+    attributes:
+      label: Category (`meta name="topic:category"`)
+      options:
+        - Mathematics & Physics
+        - Systems & AI Engineering
+        - Economics & Policy
+        - Developer Tooling
+        - Hardware & Semiconductors
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: topic-accent
+    attributes:
+      label: Accent Hex Color (`meta name="topic:accent"`)
+      description: Hex color used for the 3D spatial backdrop and hub card accent.
+      placeholder: "#38bdf8"
+    validations:
+      required: false
+
+  - type: input
+    id: pr-or-link
+    attributes:
+      label: Pull Request or File Path
+      description: Link to your PR or path inside `topics/` or repo root.
+      placeholder: "#12 or topics/transformer-kv-cache.html"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: single-file-checklist
+    attributes:
+      label: Single-File & Offline-First Verification Checklist
+      description: Confirm your HTML file meets the Sterlites Research GUI contract.
+      options:
+        - label: 100% self-contained single `.html` file (inline CSS & JS; renders offline via `file://`)
+          required: true
+        - label: Zero mandatory external CDN scripts (or clean inline Canvas/SVG fallback when offline)
+          required: true
+        - label: Includes `<meta name="description">`, `topic:category`, `topic:tags`, `topic:accent`, `topic:slug`, and inline SVG favicon
+          required: true
+        - label: Tested with `npm run build` and `npm run verify` (0 console/page errors, desktop + mobile layout verified)
+          required: true
+
+  - type: textarea
+    id: verification-notes
+    attributes:
+      label: Browser & Accessibility Notes
+      description: Summarize keyboard navigation, responsive layout checks, and any data sources cited.
+      placeholder: Verified desktop (1440x900) and mobile (390x844) with zero horizontal overflow...
+    validations:
+      required: false
