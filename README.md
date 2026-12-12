@@ -3,15 +3,15 @@
 <!-- LIVE-3D-DEMOS:START -->
 ## Live Interactive 3D Demos (Hosted on GitHub Pages)
 
-**[Open Central 3D Spatial Atlas Hub](https://sterlites.github.io/Reaserch-GUI/)**
+**[Open Central 3D Spatial Atlas Hub](https://github.io/)**
 
 | # | Interactive Research GUI | 3D Spatial Instance | Direct Fullscreen HTML |
 | :-: | :--- | :---: | :---: |
-| 1 | **Silicon to AI Factory · Definitive Semiconductor Supply Chain &amp; Physics Atlas (2026)** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/silicon-ai-factory-definitive-semiconductor-supply-chain-physics-atlas-2026/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/silicon-ai-factory-definitive-semiconductor-supply-chain-physics-atlas-2026/source.html) |
-| 2 | **The Riemann Hypothesis, from first principles** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/the-riemann-hypothesis-from-first-principles/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/the-riemann-hypothesis-from-first-principles/source.html) |
-| 3 | **The Agentic Architecture Bible (2026) — Engineering Cockpit** | [Launch 3D Spatial View](https://sterlites.github.io/Reaserch-GUI/instances/the-agentic-architecture-bible-2026-standalone-html/) | [Fullscreen Direct HTML](https://sterlites.github.io/Reaserch-GUI/instances/the-agentic-architecture-bible-2026-standalone-html/source.html) |
+| 1 | **Silicon to AI Factory · Definitive Semiconductor Supply Chain &amp; Physics Atlas (2026)** | [Launch 3D Spatial View](https://github.io/instances/silicon-ai-factory-definitive-semiconductor-supply-chain-physics-atlas-2026/) | [Fullscreen Direct HTML](https://github.io/instances/silicon-ai-factory-definitive-semiconductor-supply-chain-physics-atlas-2026/source.html) |
+| 2 | **The Riemann Hypothesis, from first principles** | [Launch 3D Spatial View](https://github.io/instances/the-riemann-hypothesis-from-first-principles/) | [Fullscreen Direct HTML](https://github.io/instances/the-riemann-hypothesis-from-first-principles/source.html) |
+| 3 | **The Agentic Architecture Bible (2026) — Engineering Cockpit** | [Launch 3D Spatial View](https://github.io/instances/the-agentic-architecture-bible-2026-standalone-html/) | [Fullscreen Direct HTML](https://github.io/instances/the-agentic-architecture-bible-2026-standalone-html/source.html) |
 
-*(Automatically updated by GitHub Actions whenever a new `.html` file is added to the repository.)*
+*(Automatically compiled & browser-verified by GitHub Actions whenever a new `.html` file is added.)*
 <!-- LIVE-3D-DEMOS:END -->
 
 Silicon to AI Factory Â· Definitive Semiconductor Supply Chain &amp; Physics Atlas (2026) — built with HTML5 by Sterlites.com
