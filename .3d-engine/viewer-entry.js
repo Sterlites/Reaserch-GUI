@@ -234,7 +234,7 @@ function bootSpatialStage() {
 
   function syncFloatButton() {
     if (!btnFloat) return;
-    btnFloat.textContent = `Float: ${floatEnabled ? 'ON' : 'OFF'}`;
+    btnFloat.innerHTML = `Float: ${floatEnabled ? 'ON' : 'OFF'} <span class="kbd">F</span>`;
     btnFloat.setAttribute('aria-pressed', floatEnabled ? 'true' : 'false');
     btnFloat.classList.toggle('active', floatEnabled);
   }
@@ -289,7 +289,7 @@ function bootSpatialStage() {
     document.body.classList.add('touch-1x1-mode');
 
     applyShellDimensions('touch-1x1');
-    const targetZ = getExact1x1Z(currentShellH);
+    const targetZ = getExact1x1Z(window.innerHeight);
     controls.maxDistance = Math.max(6000, targetZ * 2.5);
 
     setActiveViewButton('btn-dock');
@@ -563,7 +563,7 @@ function bootSpatialStage() {
 
     if (touch1x1Mode) {
       applyShellDimensions('touch-1x1');
-      const z = getExact1x1Z(currentShellH);
+      const z = getExact1x1Z(window.innerHeight);
       camera.position.set(0, 0, z);
       controls.maxDistance = Math.max(6000, z * 2.5);
     } else if (isDocked) {
