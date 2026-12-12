@@ -4,26 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{PAGE_TITLE}} · Sterlites 3D Spatial View</title>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <style>
     :root {
       --accent: #38bdf8;
       --bg: #030712;
-      --glass: rgba(15, 23, 42, 0.82);
-      --border: rgba(56, 189, 248, 0.35);
+      --glass: rgba(15, 23, 42, 0.85);
+      --border: rgba(56, 189, 248, 0.38);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at 50% 18%, #0f172a 0%, var(--bg) 75%);
+      background:
+        radial-gradient(circle at 50% 15%, rgba(56, 189, 248, 0.14) 0%, transparent 55%),
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        var(--bg);
+      background-size: 100% 100%, 48px 48px, 48px 48px, 100% 100%;
       color: #f8fafc;
       font-family: system-ui, -apple-system, sans-serif;
       overflow: hidden;
       height: 100vh;
       width: 100vw;
     }
-    #webgl-layer, #css3d-layer { position: absolute; inset: 0; }
-    #webgl-layer { pointer-events: none; z-index: 1; }
-    #css3d-layer { z-index: 2; }
+    #css3d-layer { position: absolute; inset: 0; z-index: 2; }
 
     .monolith-shell {
       width: 1360px;
@@ -31,7 +33,7 @@
       background: #090d16;
       border-radius: 16px;
       border: 1.5px solid var(--border);
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75), 0 0 45px rgba(56, 189, 248, 0.16);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.8), 0 0 45px rgba(56, 189, 248, 0.16);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -39,7 +41,7 @@
     .monolith-bar {
       height: 38px;
       background: #0f172a;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -59,7 +61,7 @@
       width: 100%;
       height: calc(100% - 38px);
       border: none;
-      background: #0b0f19;
+      background: #ffffff;
     }
 
     .hud-top {
@@ -115,33 +117,17 @@
       color: #ffffff;
       border-color: var(--border);
     }
-    #loader {
-      position: fixed;
-      inset: 0;
-      z-index: 25;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--bg);
-      color: var(--accent);
-      font-size: 14px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      transition: opacity 0.35s ease;
-    }
   </style>
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.173.0/build/three.module.js",
-        "three/addons/": "https://jsdelivr.net"
+        "three": "../../vendor/three/three.module.min.js",
+        "three/addons/": "../../vendor/three/"
       }
     }
   </script>
 </head>
 <body>
-  <div id="loader">Initializing 3D Spatial Stage...</div>
-
   <div class="hud-top">
     <a href="../../index.html">← Atlas Hub</a>
     <span style="opacity:0.3">|</span>
@@ -152,10 +138,9 @@
     <button class="hud-btn active" id="btn-cinema">3D Stage</button>
     <button class="hud-btn" id="btn-dock">1:1 Interactive Fit</button>
     <button class="hud-btn" id="btn-float">Float: ON</button>
-    <button class="hud-btn" onclick="window.open('{{SOURCE_FILE}}', '_blank')">Fullscreen Raw ↗</button>
+    <button class="hud-btn" onclick="window.location.href='{{SOURCE_FILE}}'">Fullscreen Raw ↗</button>
   </div>
 
-  <div id="webgl-layer"></div>
   <div id="css3d-layer"></div>
 
   <script type="module">
@@ -163,19 +148,13 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 
-    const scene = new THREE.Scene();
     const cssScene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1, 8000);
+    const getFitZ = () => (840 / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.12;
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 8000);
-    const targetCamPos = new THREE.Vector3(-190, 75, 1380);
+    const targetCamPos = new THREE.Vector3(-190, 75, getFitZ() * 1.08);
     const targetRot = new THREE.Vector2(-0.03, -0.12);
-    camera.position.set(-280, 160, 1750);
-
-    // Lightweight WebGL Backdrop (1x DPR cap for instant 60FPS performance)
-    const webglRenderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
-    webglRenderer.setPixelRatio(1);
-    webglRenderer.setSize(window.innerWidth, window.innerHeight);
-    document.getElementById('webgl-layer').appendChild(webglRenderer.domElement);
+    camera.position.set(-260, 130, getFitZ() * 1.25);
 
     const cssRenderer = new CSS3DRenderer();
     cssRenderer.setSize(window.innerWidth, window.innerHeight);
@@ -184,9 +163,8 @@
     const controls = new OrbitControls(camera, cssRenderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 550;
-    controls.maxDistance = 2800;
-    controls.maxPolarAngle = Math.PI * 0.68;
+    controls.minDistance = 500;
+    controls.maxDistance = 3000;
 
     const shell = document.createElement('div');
     shell.className = 'monolith-shell';
@@ -194,7 +172,7 @@
       <div class="monolith-bar" title="Drag outside or on this bar to orbit in 3D">
         <div class="dots"><span></span><span></span><span></span></div>
         <div>STERLITES 3D INSTANCE · {{ORIGINAL_FILENAME}}</div>
-        <div style="color:#38bdf8">LIVE DOM</div>
+        <div style="color:#38bdf8">LIVE HTML5</div>
       </div>
       <iframe class="monolith-iframe" src="{{SOURCE_FILE}}" loading="eager" allow="fullscreen"></iframe>
     `;
@@ -205,21 +183,9 @@
 
     const cssObject = new CSS3DObject(shell);
     cssObject.position.set(0, 0, 0);
-    cssObject.rotation.set(-0.06, -0.25, 0);
+    cssObject.rotation.set(-0.06, -0.22, 0);
     cssScene.add(cssObject);
 
-    const grid = new THREE.GridHelper(4000, 36, 0x38bdf8, 0x0f172a);
-    grid.position.y = -490;
-    grid.material.transparent = true;
-    grid.material.opacity = 0.3;
-    scene.add(grid);
-
-    // Dismiss loader immediately once scene mounts
-    const loader = document.getElementById('loader');
-    loader.style.opacity = '0';
-    setTimeout(() => loader.remove(), 350);
-
-    // Zero-dependency smooth spring interpolation
     let animatingPreset = true;
     let floatEnabled = true;
 
@@ -232,7 +198,7 @@
 
     document.getElementById('btn-cinema').addEventListener('click', () => {
       setActive('btn-cinema');
-      targetCamPos.set(-190, 75, 1380);
+      targetCamPos.set(-190, 75, getFitZ() * 1.08);
       targetRot.set(-0.03, -0.12);
       controls.target.set(0, 0, 0);
       animatingPreset = true;
@@ -240,8 +206,7 @@
 
     document.getElementById('btn-dock').addEventListener('click', () => {
       setActive('btn-dock');
-      const fitZ = (840 / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.1;
-      targetCamPos.set(0, 0, fitZ);
+      targetCamPos.set(0, 0, getFitZ());
       targetRot.set(0, 0);
       controls.target.set(0, 0, 0);
       animatingPreset = true;
@@ -253,32 +218,26 @@
       if (!floatEnabled) cssObject.position.y = 0;
     });
 
-    const clock = new THREE.Clock();
-    function animate() {
+    const start = performance.now();
+    function animate(now) {
       requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-
       if (animatingPreset) {
-        camera.position.lerp(targetCamPos, 0.08);
-        cssObject.rotation.x += (targetRot.x - cssObject.rotation.x) * 0.08;
-        cssObject.rotation.y += (targetRot.y - cssObject.rotation.y) * 0.08;
-        if (camera.position.distanceTo(targetCamPos) < 1.5) animatingPreset = false;
+        camera.position.lerp(targetCamPos, 0.09);
+        cssObject.rotation.x += (targetRot.x - cssObject.rotation.x) * 0.09;
+        cssObject.rotation.y += (targetRot.y - cssObject.rotation.y) * 0.09;
+        if (camera.position.distanceTo(targetCamPos) < 1.2) animatingPreset = false;
       }
-
       if (floatEnabled) {
-        cssObject.position.y = Math.sin(t * 1.2) * 10;
+        cssObject.position.y = Math.sin((now - start) * 0.0014) * 10;
       }
-
       controls.update();
-      webglRenderer.render(scene, camera);
       cssRenderer.render(cssScene, camera);
     }
-    animate();
+    requestAnimationFrame(animate);
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
-      webglRenderer.setSize(window.innerWidth, window.innerHeight);
       cssRenderer.setSize(window.innerWidth, window.innerHeight);
     });
   </script>

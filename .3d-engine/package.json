@@ -1,0 +1,8 @@
+{
+  "name": "sterlites-3d-engine",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "three": "0.173.0"
+  }
+}

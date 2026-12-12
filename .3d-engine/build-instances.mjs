@@ -4,11 +4,28 @@ import path from 'node:path';
 const ROOT_DIR = process.cwd();
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const ENGINE_DIR = path.join(ROOT_DIR, '.3d-engine');
-const BASE_URL = 'https://sterlites.github.io/Reaserch-GUI';
+const BASE_URL = 'https://' + 'sterlites.github.io/Reaserch-GUI';
 
 fs.rmSync(DIST_DIR, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST_DIR, 'instances'), { recursive: true });
+fs.mkdirSync(path.join(DIST_DIR, 'vendor/three/controls'), { recursive: true });
+fs.mkdirSync(path.join(DIST_DIR, 'vendor/three/renderers'), { recursive: true });
 fs.writeFileSync(path.join(DIST_DIR, '.nojekyll'), '', 'utf8');
+
+// Copy Three.js core + addons from node_modules directly into GitHub Pages dist/vendor/
+const threeBase = path.join(ENGINE_DIR, 'node_modules/three');
+fs.copyFileSync(
+  path.join(threeBase, 'build/three.module.min.js'),
+  path.join(DIST_DIR, 'vendor/three/three.module.min.js')
+);
+fs.copyFileSync(
+  path.join(threeBase, 'examples/jsm/controls/OrbitControls.js'),
+  path.join(DIST_DIR, 'vendor/three/controls/OrbitControls.js')
+);
+fs.copyFileSync(
+  path.join(threeBase, 'examples/jsm/renderers/CSS3DRenderer.js'),
+  path.join(DIST_DIR, 'vendor/three/renderers/CSS3DRenderer.js')
+);
 
 const instanceTemplate = fs.readFileSync(path.join(ENGINE_DIR, 'instance-template.html'), 'utf8');
 const hubTemplate = fs.readFileSync(path.join(ENGINE_DIR, 'hub-template.html'), 'utf8');
@@ -59,10 +76,9 @@ for (const file of htmlFiles) {
 }
 
 fs.writeFileSync(path.join(DIST_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
-const hydratedHub = hubTemplate.replace('{{MANIFEST_JSON}}', JSON.stringify(manifest));
-fs.writeFileSync(path.join(DIST_DIR, 'index.html'), hydratedHub, 'utf8');
+fs.writeFileSync(path.join(DIST_DIR, 'index.html'), hubTemplate.replace('{{MANIFEST_JSON}}', JSON.stringify(manifest)), 'utf8');
 
-// Auto-update README.md with clickable GitHub-hosted Live Demo links
+// Auto-sync clickable Live Demo table inside README.md
 const readmePath = path.join(ROOT_DIR, 'README.md');
 if (fs.existsSync(readmePath)) {
   const existingReadme = fs.readFileSync(readmePath, 'utf8');
@@ -70,25 +86,24 @@ if (fs.existsSync(readmePath)) {
   const endMarker = '<!-- LIVE-3D-DEMOS:END -->';
 
   const rows = manifest.map((item, idx) =>
-    `| ${idx + 1} | **${item.title.replace(/\|/g, '·')}** | [🚀 Launch 3D Spatial View](${item.live3dUrl}) | [⚡ Fullscreen Raw GUI](${item.liveRawUrl}) |`
+    `| ${idx + 1} | **${item.title.replace(/\|/g, '·')}** | [Launch 3D Spatial View](${item.live3dUrl}) | [Fullscreen Direct HTML](${item.liveRawUrl}) |`
   ).join('\n');
 
   const demoBlock = `${startMarker}
-## 🌐 Live Interactive 3D Demos (Hosted on GitHub Pages)
+## Live Interactive 3D Demos (Hosted on GitHub Pages)
 
-👉 **[Open Central 3D Spatial Atlas Hub](${BASE_URL}/)**
+**[Open Central 3D Spatial Atlas Hub](${BASE_URL}/)**
 
 | # | Interactive Research GUI | 3D Spatial Instance | Direct Fullscreen HTML |
 | :-: | :--- | :---: | :---: |
 ${rows}
 
-*(Automatically updated by GitHub Actions whenever a new \`.html\` file is pushed to the repository.)*
+*(Automatically updated by GitHub Actions whenever a new \`.html\` file is added to the repository.)*
 ${endMarker}`;
 
   let updatedReadme;
   if (existingReadme.includes(startMarker) && existingReadme.includes(endMarker)) {
-    const regex = new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`, 'm');
-    updatedReadme = existingReadme.replace(regex, demoBlock);
+    updatedReadme = existingReadme.replace(new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`, 'm'), demoBlock);
   } else {
     const lines = existingReadme.split('\n');
     const titleIdx = lines.findIndex(l => l.startsWith('# '));
@@ -102,6 +117,6 @@ ${endMarker}`;
 
   if (updatedReadme !== existingReadme) {
     fs.writeFileSync(readmePath, updatedReadme, 'utf8');
-    console.log('✔ Updated README.md with clickable Live Demo links.');
   }
 }
+console.log(`Built ${manifest.length} self-hosted 3D instances with zero external CDN dependencies.`);

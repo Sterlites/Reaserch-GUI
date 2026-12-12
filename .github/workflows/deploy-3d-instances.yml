@@ -35,7 +35,11 @@ jobs:
         with:
           node-version: 24
 
-      - name: Compile 3D Instances & Sync README Live Links
+      - name: Bundle Three.js Locally on GitHub Runner
+        working-directory: .3d-engine
+        run: npm install --no-audit --no-fund
+
+      - name: Compile Self-Hosted 3D Instances & Update README
         run: node .3d-engine/build-instances.mjs
 
       - name: Commit Updated Live Demo Table to README.md
@@ -49,13 +53,13 @@ jobs:
           fi
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v6
+        uses: actions/configure-pages@v5
 
       - name: Upload 3D Instances Artifact
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
