@@ -40,9 +40,6 @@ h2{font-size:17px;margin:26px 0 10px}
 .q .n{border-color:var(--bad);color:var(--bad)}
 .go{display:flex;justify-content:space-between;margin-top:30px}
 aside{display:flex;flex-direction:column;gap:10px;padding:12px;border-left:1px solid var(--ln)}
-#zones{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#zones div{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px;min-height:92px;max-height:130px;overflow:auto;font:11px/1.8 var(--mono);overflow-wrap:anywhere}
-#zones b{display:block;font:700 13px 'IBM Plex Sans',sans-serif}
 #graph{background:var(--pn);border:1px solid var(--ln);border-radius:10px;overflow:auto;min-height:170px;flex:none;max-height:240px}
 svg{display:block;font:10px var(--mono);fill:var(--ink)}
 #term{flex:1;min-height:250px;display:flex;flex-direction:column;background:#0f1730;color:#dbe3fb;border-radius:10px;font:12.5px/1.55 var(--mono)}
@@ -70,7 +67,7 @@ h1{text-wrap:balance}
 header{box-shadow:var(--sh);position:relative;z-index:2}
 button{transition:transform 160ms var(--out),border-color 150ms ease,background-color 150ms ease,color 150ms ease}
 button:active{transform:scale(.97)}
-#zones div,#graph{box-shadow:var(--sh)}
+.zone,#graph{box-shadow:var(--sh)}
 .chip{display:block;width:fit-content;max-width:100%;background:var(--soft);border-radius:5px;padding:0 6px;margin-top:4px}
 #graph{scroll-behavior:smooth}
 #graph g,#graph circle{transform-box:fill-box;transform-origin:center}
@@ -113,19 +110,45 @@ dialog input{width:100%;padding:10px 12px;border:1px solid var(--ln);border-radi
 @media(max-width:1050px){.pill{display:none}nav .on{background:var(--soft)}.bar,#find small{display:none}header{flex-wrap:wrap;gap:8px}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}.pill,.bar i,#toast{transition:opacity 200ms}#toast{transform:none}#graph{scroll-behavior:auto}@keyframes vo{to{opacity:0}}@keyframes vi{from{opacity:0}}}
 </style>
+<style>
+:root{--z0:#a85f00;--z1:#087a5a;--z2:#2f5bea;--z3:#8b3fd1}
+[data-theme=dark]{--z0:#ffb547;--z1:#4fd1a5;--z2:#86a3ff;--z3:#c99cff}
+@media(min-width:1051px){main{grid-template-columns:220px minmax(0,.85fr) minmax(0,1.25fr)}}
+aside>*{flex:none}#term{height:260px}
+#zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.zone{border:2px solid var(--c);border-top-width:7px;border-radius:12px;padding:8px;min-height:150px;background:color-mix(in srgb,var(--c) 9%,var(--pn));overflow-wrap:anywhere}
+.zone b{display:block;color:var(--c);font-size:13px;line-height:1.3}.zone i,.zone small{display:block;font-size:11px;line-height:1.4;color:var(--mu)}
+.zone .chip{width:auto;font:12px/1.6 var(--mono);background:var(--pn);border-left:4px solid var(--c);padding:3px 6px;margin-top:6px;cursor:grab;touch-action:none;user-select:none}
+.chip em{font:700 10px 'IBM Plex Sans',sans-serif;color:var(--c)}
+.dragging .zone{border-style:dashed}.dragging .zone:hover{background:color-mix(in srgb,var(--c) 26%,var(--pn))}
+.moves{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 8%}.moves button{font:11px var(--mono);padding:4px 2px}.moves :disabled{opacity:.55;cursor:default}
+#story,#play,#xray:not(:empty){background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px}
+.three,.four{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.three>div,.four>div{border:2px solid var(--c);border-radius:8px;padding:6px;transition:transform 250ms var(--out),background-color 250ms ease}
+.four b{display:block;color:var(--c);font-size:12px;line-height:1.3}.four span{font:12px var(--mono)}.four .hot{background:color-mix(in srgb,var(--c) 22%,transparent);transform:translateY(-4px)}
+pre{font:12px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}article>pre{background:var(--soft);padding:10px;border-radius:8px;margin-bottom:14px}
+.flow{display:inline-block;margin-left:8px;font:700 11px 'IBM Plex Sans',sans-serif}.flow u{text-decoration:none;color:var(--c);border-bottom:3px solid var(--c)}
+select,#cm input{border:1px solid var(--ln);border-radius:8px;background:var(--pn);color:var(--ink);padding:6px;font:inherit;max-width:100%}
+#cm input{width:100%;margin:8px 0}
+@media(max-width:700px){#zones{grid-template-columns:repeat(2,minmax(0,1fr))}.moves{margin:0}}
+</style>
 </head>
 <body data-view="learn">
 <header>
 <b>Git Mastery</b>
 <button class="m" data-v="menu">Lessons</button><button class="m" data-v="learn">Read</button><button class="m" data-v="lab">Lab</button>
 <div class="bar" role="img" aria-label="Course progress"><i id="pg"></i></div><small id="pc"></small>
-<button id="find">Search <small>Ctrl/⌘ K</small></button><button id="th" aria-label="Toggle light or dark theme">◐</button>
+<select id="env" aria-label="Your operating system"><option value="ps">Windows PowerShell</option><option value="cmd">Windows Command Prompt</option><option value="mac">macOS (zsh)</option><option value="linux">Linux (bash)</option><option value="unix">Unix / BSD (sh)</option></select><button id="find">Search <small>Ctrl/⌘ K</small></button><button id="th" aria-label="Toggle light or dark theme">◐</button>
 </header>
 <main>
 <nav id="nav" aria-label="Lessons"></nav>
 <article id="les"></article>
 <aside aria-label="Practice lab">
+<div id="play"></div>
 <div id="zones"></div>
+<div class="moves"><button data-mv="git add .">git add →</button><button data-mv="commit">commit →</button><button data-mv="git push">push →</button><button data-mv="git restore --staged" disabled title="Drag a staged file back">← drag to unstage</button><button data-mv="git reset --soft HEAD~1">← undo commit</button><button data-mv="git pull">← pull</button></div>
+<div id="story" role="status">Drag a file to the next column, press an arrow, or type a command. Tap a file to look inside it.</div>
+<div id="xray"></div>
 <div id="graph"></div>
 <div id="term">
 <div id="out" aria-live="polite"></div>
@@ -139,6 +162,7 @@ dialog input{width:100%;padding:10px 12px;border:1px solid var(--ln);border-radi
 const TRACKS=[['Foundations','#2f5bea'],['Working on GitHub','#0a9d73'],['Real-world scenarios','#e8710a'],['Agentic AI development','#9b51e0']];
 // [track, title, text, commands, [question, right, wrong, wrong]]
 const L=[
+[0,'Start here: the four places','Git is easiest once you can picture **where your work lives**. There are four places. Saving work means copying a version from one place to the next. Step through it below.',[],['After git add, where is your file?','Both in your folder and staged','Only in the staging area','On GitHub']],
 [0,'Why Git exists','Files named `final_v2_REAL` are version control by hand. Git records snapshots called commits, so you can see who changed what, why, and go back.|`Git` is a tool on your computer and works offline. `GitHub` is a website that hosts Git repositories and adds pull requests, issues and automation.',['lab reset','ls','git log'],['Which works with no internet?','Committing with Git','Opening a pull request','Running GitHub Actions']],
 [0,'Your first commit','Changes move through three places:|• Working tree: the files you edit.|• Staging area: what you picked for the next commit, using `git add`.|• Repository: permanent history, made by `git commit`.|A good message says what the change does: `Add login form`.',['echo "Hello Git" > hello.txt','git status','git add hello.txt','git diff --staged','git commit -m "Add greeting"'],['What does `git add` do?','Stages changes for the next commit','Uploads to GitHub','Creates a commit']],
 [0,'Branches and HEAD','A branch is a movable pointer to a commit, not a copy of your files. `HEAD` marks where you are. Creating a branch is instant, so use one per task.',['git switch -c feature/theme','echo "dark mode" > theme.css','git add .','git commit -m "Add dark theme"','git switch main'],['A branch is','a pointer to a commit','a full copy of the project','a GitHub-only feature']],
@@ -207,6 +231,7 @@ case'worktree':{if(x[0]==='add'){const b=x[2]||x[1]?.split('/').pop();if(!b)fail
 fail(`git ${c||''}: not supported here. Type help.`)}
 
 function exec(s){
+s=native(s);
 const a=(s.match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(v=>v.replace(/^(["'])(.*)\1$/,'$2'));
 const e=s.match(/^echo\s+(["'])([\s\S]*)\1\s*(>>?)\s*(\S+)$/);
 if(e){const[,,v,op,f]=e;G.wd[f]=op==='>>'&&f in G.wd?G.wd[f]+'\n'+v:v;return'Saved '+f}
@@ -215,19 +240,19 @@ if(s==='lab reset'){reset();return'Fresh repository ready.'}
 if(a[0]==='ls')return Object.keys(G.wd).join('  ');
 if(a[0]==='cat')return G.wd[a[1]]??fail('No such file');
 if(a[0]==='rm'){if(!(a[1]in G.wd))fail('No such file');delete G.wd[a[1]];return'Removed '+a[1]}
-if(s==='team push'){const r=G.remote.main;G.remote.main=mk('Teammate: update docs',[r],{...tree(r),'docs.md':'New docs '+G.order.length},'main');return'A teammate pushed to origin/main.'}
+if(s==='team push'){const r=G.remote.main;G.remote.main=mk('Teammate: update docs',[r],{...tree(r),'docs.md':'New docs '+G.order.length},'main');G.team=G.remote.main;return'A teammate pushed to origin/main.'}
 if(s==='gh pr create'){if(G.head==='main'||!G.remote[G.head])fail('Push a feature branch first.');G.pr=G.head;return`Opened PR: ${G.head} → main`}
 if(s==='gh pr merge'){if(!G.pr)fail('No open pull request.');const h=G.remote[G.pr],m=G.remote.main,B=anc(m),base=[...anc(h)].find(i=>B.has(i)),{r,bad}=three(tree(base),tree(m),tree(h),G.pr);if(bad.length)fail('PR has conflicts with main.');if(Object.values(r).some(v=>/BUG|API_KEY/.test(v)))fail('✗ Checks failed: found BUG or API_KEY. Merge blocked.');G.remote.main=mk('Merge PR: '+G.pr,[m,h],r,'main');G.pr=null;return'✓ Checks passed. Review approved (simulated). Merged on GitHub.'}
 if(s==='help')return'echo "text" > file · ls · cat · rm · lab reset · team push\ngit status add commit log diff show branch switch merge rebase cherry-pick revert reset restore stash tag reflog push pull worktree cat-file\ngh pr create · gh pr merge';
-fail('command not found: '+a[0]+' (try help)')}
+fail(notFound(a[0]))}
 
 function say(t,c=''){const d=document.createElement('div');d.className=c;d.textContent=t;$('#out').append(d);$('#out').scrollTop=1e9}
 let hist=[],hp=0;
-function run(s){s=s.trim();if(!s)return true;hist.push(s);hp=hist.length;if(s==='clear'){$('#out').textContent='';return true}say('$ '+s,'c');let ok=true;try{say(exec(s))}catch(e){ok=false;say(e.message,'e')}draw();return ok}
+function run(s){s=s.trim();if(!s)return true;hist.push(s);hp=hist.length;if(s==='clear'){$('#out').textContent='';return true}say(ps1()+' '+s,'c');let ok=true;try{say(exec(s))}catch(e){ok=false;say(e.message,'e')}draw();narrate(s,ok);return ok}
 
 function draw(){
 const H=tree(),list=(a,z)=>a.map(t=>`<span class="chip" data-k="${z}:${esc(z<2?t.replace(/^[●+] /,''):t.split(' ')[0])}">${esc(t)}</span>`).join('')||'<small>empty</small>';
-$('#zones').innerHTML=[['Working',files(G.wd,G.idx).map(f=>(G.wd[f]===G.idx[f]?'':f in G.idx?'● ':'+ ')+f)],['Staged',files(H,G.idx).filter(f=>H[f]!==G.idx[f])],['Local',Object.keys(G.br).map(b=>b+' '+G.br[b].slice(0,4))],['GitHub',Object.keys(G.remote).map(b=>b+' '+G.remote[b].slice(0,4))]].map(([n,a],z)=>`<div><b>${n}</b>${list(a,z)}</div>`).join('');
+zones();
 const lanes=['main'],pos={},col=['#2f5bea','#e8710a','#0a9d73','#9b51e0','#c93d8a'];
 G.order.forEach((id,i)=>{const b=G.c[id].b;if(!lanes.includes(b))lanes.push(b);pos[id]=[36+i*68,24+lanes.indexOf(b)*46,col[lanes.indexOf(b)%5]]});
 const tag={},put=(id,t)=>(tag[id]||=[]).push(t);
@@ -242,11 +267,11 @@ for(const id of G.order){const[x,y,c]=pos[id];v+=`<g data-id="${id}" style="curs
 const w=G.order.length*68+60;
 $('#graph').innerHTML=`<svg width="${w}" height="${max+10}" role="img" aria-label="Commit graph">${v}</svg>`;
 $('#graph').scrollLeft=w;
-$('#pr').textContent=(G.det?G.det:G.head)+(G.mg?'|MERGING':'')+' $'}
+$('#pr').textContent=ps1()}
 
 let cur=0,done=new Set;
-try{done=new Set(JSON.parse(localStorage.gm||'[]'))}catch(e){}
-const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+try{done=new Set(JSON.parse(localStorage.gm2||'[]'))}catch(e){}
+const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
 const text=s=>s.split('|').map(p=>p[0]==='•'?`<ul><li>${fmt(p.slice(2))}</li></ul>`:`<p>${fmt(p)}</p>`).join('').replace(/<\/ul><ul>/g,'');
 function side(){
 $('#nav').innerHTML=TRACKS.map(([n,c],t)=>`<h3>${n}</h3>`+L.map((l,i)=>l[0]===t?`<button data-l="${i}" style="--c:${c}" class="${done.has(i)?'done':''} ${i===cur?'on':''}" aria-label="${l[1]}${done.has(i)?', completed':''}"><i></i>${l[1]}</button>`:'').join('')).join('');
@@ -254,17 +279,77 @@ $('#pg').style.transform=`scaleX(${done.size/L.length})`;$('#pc').textContent=do
 function open(i){
 cur=i;const[,title,body,cmds,q]=L[i],opts=[1,2,3].map(n=>(n+i)%3+1);
 $('#les').innerHTML=`<h1>${title}</h1>${text(body)}${cmds.length?'<h2>Try it, in order</h2>'+cmds.map(c=>`<button class="cmd" data-c="${esc(c)}">${esc(c)}</button>`).join(''):''}<div class="q"><h2>Check yourself</h2><p>${fmt(q[0])}</p>${opts.map(n=>`<button data-a="${n}">${esc(q[n])}</button>`).join('')}<p id="fb" role="status"></p></div><div class="go">${i?`<button data-l="${i-1}">Previous</button>`:'<span></span>'}${i<L.length-1?`<button data-l="${i+1}">Next lesson</button>`:''}</div>`;
-$('#les').scrollTop=0;side()}
+$('#les').scrollTop=0;decorate(i);side()}
 
 document.addEventListener('click',e=>{
 const b=e.target.closest('button,g[data-id]');if(!b)return;const d=b.dataset;
 if(d.l){open(+d.l);document.body.dataset.view='learn'}
 if(d.c){if(innerWidth<=1050)document.body.dataset.view='lab';const ok=run(d.c);b.classList.toggle('ran',ok)}
-if(d.a){const y=d.a==='1';b.className=y?'y':'n';$('#fb').textContent=y?'Correct. Lesson complete.':'Not yet. Try another answer.';if(y){done.add(cur);try{localStorage.gm=JSON.stringify([...done])}catch(x){}side()}}
+if(d.a){const y=d.a==='1';b.className=y?'y':'n';$('#fb').textContent=y?'Correct. Lesson complete.':'Not yet. Try another answer.';if(y){done.add(cur);try{localStorage.gm2=JSON.stringify([...done])}catch(x){}side()}}
 if(d.id)run('git show '+d.id);
 if(d.v)document.body.dataset.view=d.v;
 if(b.id==='th')flip(b)});
 $('#in').onkeydown=e=>{const i=e.target;if(e.key==='Enter'){run(i.value);i.value=''}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();hp=Math.max(0,Math.min(hist.length,hp+(e.key==='ArrowUp'?-1:1)));i.value=hist[hp]||''}};
+// ---- environments ----
+const ENV=$('#env'),win=()=>ENV.value==='ps'||ENV.value==='cmd';
+ENV.value=/Windows/.test(navigator.userAgent)?'ps':/Mac/.test(navigator.userAgent)?'mac':'linux';
+try{ENV.value=localStorage.gmEnv||ENV.value}catch(e){}
+function ps1(){const b=(G.det||G.head)+(G.mg?'|MERGING':'');return{ps:`PS C:\\project (${b})>`,cmd:'C:\\project>',mac:`you@mac project (${b}) %`,linux:`you@linux:~/project (${b})$`,unix:'$'}[ENV.value]}
+function tr(c){const e=ENV.value;if(e==='ps')return c.replace(/^cat /,'Get-Content ').replace(/^ls$/,'Get-ChildItem').replace(/^rm /,'Remove-Item ').replace('../','..\\');if(e==='cmd')return c.replace(/^cat /,'type ').replace(/^ls$/,'dir').replace(/^rm /,'del ').replace('../','..\\').replace(/^echo "(.*)" (>>?) /,'echo $1$2 ');return c}
+function notFound(w){const tip=win()?'Try dir, type, del.':'Try ls, cat, rm.';return{ps:`The term '${w}' is not recognized. ${tip}`,cmd:`'${w}' is not recognized as an internal or external command. ${tip}`,mac:`zsh: command not found: ${w}`,linux:`bash: ${w}: command not found`,unix:`sh: ${w}: not found`}[ENV.value]}
+function native(c){const w=c.split(' ')[0],e=ENV.value;if((e==='cmd'&&/^(ls|cat|rm|touch)$/.test(w))||(e==='ps'&&w==='touch')||(!win()&&/^(dir|type|del|Get-\w+|Remove-Item|New-Item)$/.test(w)))fail(notFound(w));const n=c.match(/^(?:touch|New-Item|type nul >)\s+(\S+)$/);if(n)return n[1]in G.wd?'ls':`echo "" > ${n[1]}`;return c.replace(/^(dir|Get-ChildItem)\b/,'ls').replace(/^(type|Get-Content)\b/,'cat').replace(/^(del|Remove-Item)\b/,'rm').replace(/^echo\s+([^"'\s>][^>]*?)\s*(>>?)\s*(\S+)$/,'echo "$1" $2 $3')}
+
+// ---- the four places ----
+const Z=[['Working folder','Files you edit'],['Staging area','Picked for next commit'],['Local repository','History on this computer'],['GitHub','Shared online copy']];
+let pick='app.js',quest=0,edits=0;
+const chip=(z,k,t,tag='')=>`<span class="chip" tabindex="0" data-k="${z}:${esc(k)}">${esc(t)}${tag?` <em>${tag}</em>`:''}</span>`;
+function zones(){const H=tree(),r=G.remote[G.head],A=anc(tip()),B=r?anc(r):new Set,up=[...A].filter(x=>!B.has(x)).length,down=[...B].filter(x=>!A.has(x)).length;
+const w=files(G.wd,G.idx).map(f=>chip(0,f,f,G.mg?.bad.includes(f)?'conflict':!(f in G.wd)?'deleted':!(f in G.idx)?'new':G.wd[f]!==G.idx[f]?'edited':'✓')).join('');
+const st=files(H,G.idx).filter(f=>H[f]!==G.idx[f]).map(f=>chip(1,f,f,!(f in H)?'new':f in G.idx?'changed':'deleted')).join('');
+const lo=Object.keys(G.br).map(b=>chip(2,b,b+' '+G.br[b].slice(0,4))).join('')+`<small>Last: ${esc(G.c[tip()].m)}</small>`;
+const hub=Object.keys(G.remote).map(b=>chip(3,b,b+' '+G.remote[b].slice(0,4))).join('')+`<small>${up?'↑ '+up+' to push ':''}${down?'↓ '+down+' to pull':''}${!up&&!down?'in sync':''}</small>`;
+$('#zones').innerHTML=[w,st,lo,hub].map((h,z)=>`<div class="zone" data-z="${z}" style="--c:var(--z${z})"><b>${Z[z][0]}</b><i>${Z[z][1]}</i>${h||'<small>Nothing waiting</small>'}</div>`).join('');
+xray()}
+function xray(){const H=tree(),f=pick,v=[G.wd[f],G.idx[f],H[f]];if(v.every(x=>x===undefined)){$('#xray').innerHTML='';return}
+const verdict=G.mg?.bad.includes(f)?'Conflict: edit the file, then stage it.':v[1]===undefined&&v[2]===undefined?'Untracked: Git sees it but is not saving it yet.':v[0]!==v[1]&&v[1]!==v[2]?'Staged and also edited: a commit saves the staged copy, not your latest edit.':v[1]!==v[2]?'Staged: this goes into the next commit.':v[0]!==v[1]?'Modified: changed, but not picked for the next commit.':'Clean: all three copies match.';
+$('#xray').innerHTML=`<b>Inside ${esc(f)}</b><div class="three">${['In folder','Staged','Last commit'].map((n,z)=>`<div style="--c:var(--z${z})"><small>${n}${z?(v[z]===v[z-1]?' (same)':' (differs)'):''}</small><pre>${v[z]===undefined?'—':esc(v[z])}</pre></div>`).join('')}</div><p>${verdict}</p><button data-act="edit">Edit file</button> <button data-act="add">Stage</button> <button data-act="un">Unstage</button> <button data-act="undo">Discard edit</button>`}
+
+// ---- what just happened ----
+const F=[[/^echo|^rm/,null,0,'Only your folder changed. Git has not saved anything yet.'],[/git add/,0,1,'A copy of the file went into staging. It is still in your folder too.'],[/git commit/,1,2,'Everything staged became a permanent snapshot on this computer.'],[/git push|gh pr create/,2,3,'Your commits were copied to GitHub so others can see them.'],[/git pull|git merge/,3,0,'Other history was combined with yours and your files were updated.'],[/restore --staged/,1,0,'Unstaged. Your edit is still in the folder.'],[/git restore/,1,0,'Your folder copy was replaced by the staged one.'],[/reset --hard/,2,0,'The branch moved and your files were overwritten. Reflog can find the old commit.'],[/git reset/,2,1,'The branch moved back. Your work was kept.'],[/git status|git diff|git log|git show|^ls|^cat/,null,null,'This only looks. Nothing changed.'],[/switch|checkout/,2,0,'HEAD moved, so your folder now shows that branch.'],[/team push/,null,3,'GitHub is now ahead of you. Pull to catch up.']];
+const tag=c=>{const x=F.find(y=>y[0].test(native(c)));if(!x||x[2]===null)return'';return`<span class="flow">${x[1]===null?'':`<u style="--c:var(--z${x[1]})">${Z[x[1]][0].split(' ')[0]}</u> → `}<u style="--c:var(--z${x[2]})">${Z[x[2]][0].split(' ')[0]}</u></span>`};
+function narrate(c,ok){const x=F.find(y=>y[0].test(c));$('#story').innerHTML=!ok?'That did not run. The terminal explains why.':x?tag(c)+' '+x[3]:'Done. Watch the columns and graph.';quests()}
+
+// ---- challenges and playground ----
+const QS=[['Create a new file and stage it',()=>files(G.idx).some(f=>!(f in tree()))],['Make one file staged AND edited',()=>files(G.idx).some(f=>G.idx[f]!==tree()[f]&&G.wd[f]!==G.idx[f])],['Commit, then get it to GitHub',()=>G.order.length>1&&G.remote[G.head]===tip()],['Let a teammate push, then catch up',()=>G.team&&anc(tip()).has(G.team)],['Create a merge conflict',()=>G.mg],['Resolve it and commit',()=>!G.mg&&G.c[tip()].p.length>1]];
+function playbar(){$('#play').innerHTML=`<p><b>${quest<6?`Challenge ${quest+1} of 6: ${QS[quest][0]}`:'All challenges complete'}</b></p><button data-act="new">New file</button> <button data-act="team">Teammate pushes</button> <button data-act="clash">Set up a conflict</button>${quest<6?' <button data-act="skip">Skip</button>':''}`}
+function quests(){if(quest<6&&QS[quest][1]()){quest++;playbar();const r=$('#play').getBoundingClientRect();burst(r.x+60,r.y+20,18);toast('Challenge complete')}}
+const sh=c=>run(tr(c));
+const acts={edit:()=>sh(`echo "edit ${++edits}" >> ${pick}`),add:()=>sh('git add '+pick),un:()=>sh('git restore --staged '+pick),undo:()=>sh('git restore '+pick),new:()=>{pick=`note${++edits}.txt`;sh(`echo "idea ${edits}" > ${pick}`)},team:()=>sh('team push'),clash:()=>['lab reset','git switch -c blue','echo "blue" > color.txt','git add .','git commit -m "Blue"','git switch main','echo "red" > color.txt','git add .','git commit -m "Red"','git merge blue'].forEach(sh),skip:()=>{quest++;playbar()}};
+document.body.insertAdjacentHTML('beforeend','<dialog id="cm"><p>A commit saves everything staged. Describe the change:</p><input id="msg" value="Update files"><button id="ok">Commit</button></dialog>');
+const commit=()=>{$('#cm').showModal();$('#msg').select()};
+$('#ok').onclick=()=>{$('#cm').close();sh(`git commit -m "${$('#msg').value.replace(/"/g,"'")||'Update'}"`)};
+$('#msg').onkeydown=e=>{if(e.key==='Enter')$('#ok').click()};
+document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.act)acts[d.act]();if(d.mv)d.mv==='commit'?commit():sh(d.mv);if(d.step){step=(step+ +d.step+7)%7;journey()}});
+
+// ---- drag and drop (mouse and touch) ----
+const WHY={'02':'Git only commits what is staged. Stage it first.','03':'GitHub only receives commits: add, commit, then push.','13':'Staged files are not commits yet. Commit first.'};
+let drag;
+addEventListener('pointerdown',e=>{const c=e.target.closest('.zone .chip');if(c){const[z,...n]=c.dataset.k.split(':');drag={z:+z,n:n.join(':'),x:e.clientX,y:e.clientY}}});
+addEventListener('pointermove',e=>{if(!drag)return;if(!drag.g){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.g=document.createElement('div');drag.g.className='ghost';drag.g.style.background=`var(--z${drag.z})`;drag.g.textContent=drag.n;document.body.append(drag.g);document.body.classList.add('dragging')}drag.g.style.left=e.clientX+8+'px';drag.g.style.top=e.clientY+8+'px'});
+const end=e=>{if(!drag)return;const{z,n,g}=drag;drag=null;document.body.classList.remove('dragging');if(!g){if(z<2){pick=n;xray()}return}g.remove();const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.zone');if(!t||e.type==='pointercancel')return;const to=+t.dataset.z;if(to===z)return;if(z<2)pick=n;const k=''+z+to,c={'01':'git add '+n,'10':'git restore --staged '+n,'21':'git reset --soft HEAD~1','23':'git push','30':'git pull','31':'git pull','32':'git pull'}[k];if(k==='12')commit();else if(c)sh(c);else $('#story').textContent=WHY[k]||'That move has no direct Git command.'};
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+addEventListener('keydown',e=>{const c=e.target.closest?.('.zone .chip');if(c&&e.key==='Enter'){const[z,n]=c.dataset.k.split(':');if(z<2){pick=n;xray()}}});
+
+// ---- first-principles walkthrough and per-OS setup ----
+let step=0;
+const J=[['Start','All four places hold version 1. Everything is in sync.',[1,1,1,1]],['Edit a file','Your folder is your desk. Experiment freely. Without Git this is your only copy.',[2,1,1,1]],['git add','Staging is a packing box: you choose exactly what goes into the next snapshot.',[2,2,1,1]],['git commit','The repository is your history. You can return to any commit, even offline.',[2,2,2,1]],['git push','GitHub is the shared copy: backup, teamwork and review.',[2,2,2,2]],['A teammate pushes','GitHub moved ahead. Nothing on your computer changes by itself.',[2,2,2,3]],['git pull','Their version comes down into your repository and your folder.',[3,3,3,3]]];
+function journey(){const[n,why,v]=J[step];$('#jr').innerHTML=`<div class="four">${v.map((x,z)=>`<div style="--c:var(--z${z})" class="${x===Math.max(...v)?'hot':''}"><b>${Z[z][0]}</b><span>version ${x}</span></div>`).join('')}</div><p><b>${step+1}/7 ${n}.</b> ${why}</p><button data-step="-1">Back</button> <button data-step="1">${step<6?'Next step':'Replay'}</button>`}
+function decorate(i){for(const b of $('#les').querySelectorAll('.cmd')){const c=tr(b.dataset.c);b.dataset.c=c;b.innerHTML=esc(c)+tag(c)}
+if(i)return;const o={ps:['winget install --id Git.Git','true'],cmd:['winget install --id Git.Git','true'],mac:['brew install git','input'],linux:['sudo apt install git   (Fedora: sudo dnf install git)','input'],unix:['pkg install git   (FreeBSD)','input']}[ENV.value];
+$('#les h1').nextElementSibling.insertAdjacentHTML('afterend',`<div id="jr"></div><h2>Set up ${ENV.selectedOptions[0].text}</h2><pre>${o[0]}\ngit --version\ngit config --global user.name "Your Name"\ngit config --global user.email "you@example.com"\ngit config --global core.autocrlf ${o[1]}</pre><p>Git commands are the same on every system. File commands differ (${win()?'dir, type, del':'ls, cat, rm'}). The last line handles line endings.</p>`);journey()}
+ENV.onchange=()=>{try{localStorage.gmEnv=ENV.value}catch(e){}open(cur);draw()};
+playbar();
+
 const theme=d=>document.documentElement.dataset.theme=d?'dark':'light';
 theme(matchMedia('(prefers-color-scheme:dark)').matches);
 reset();open(0);draw();say('Welcome. Click a command in the lesson, or type help.');
@@ -280,14 +365,14 @@ document.body.insertAdjacentHTML('beforeend','<div id="toast" role="status"></di
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2400)}
 
 // Files and branches fly between zones; commits pop in; branch pointers glide
-function fly(from,to,label){if(rm.matches||!from.width||!to.width)return;const g=document.createElement('div');g.className='ghost';g.textContent=label;g.style.left=from.x+'px';g.style.top=from.y+'px';document.body.append(g);g.animate([{transform:'none'},{transform:`translate(${to.x-from.x}px,${to.y-from.y}px)`,offset:.85,opacity:1},{transform:`translate(${to.x-from.x}px,${to.y-from.y}px)`,opacity:0}],{duration:520,easing:IO}).onfinish=()=>g.remove()}
+function fly(from,to,label,z){if(rm.matches||!from.width||!to.width)return;const g=document.createElement('div');g.className='ghost';g.style.background=`var(--z${z})`;$(`[data-z="${z}"]`)?.animate([{boxShadow:'0 0 0 4px var(--z'+z+')'},{boxShadow:'0 0 0 0 transparent'}],{duration:700,delay:400});g.textContent=label;g.style.left=from.x+'px';g.style.top=from.y+'px';document.body.append(g);g.animate([{transform:'none'},{transform:`translate(${to.x-from.x}px,${to.y-from.y}px)`,offset:.85,opacity:1},{transform:`translate(${to.x-from.x}px,${to.y-from.y}px)`,opacity:0}],{duration:520,easing:IO}).onfinish=()=>g.remove()}
 const chips=()=>Object.fromEntries([...document.querySelectorAll('.chip')].map(e=>[e.dataset.k,{e,t:e.textContent,r:e.getBoundingClientRect()}]));
 const marks=()=>new Map([...document.querySelectorAll('#graph [data-k],#graph [data-id]')].map(e=>[e.dataset.k||e.dataset.id,[+e.getAttribute('x'),+e.getAttribute('y')]]));
 const _draw=draw;
 draw=function(){const a=chips(),m=marks();_draw();const b=chips();
-for(const k in b){const z=+k[0],n=k.slice(2),was=a[k];if(was&&was.t===b[k].t)continue;const src=b[(z-1)+':'+n]||a[(z-1)+':'+n];if(src)fly(src.r,b[k].r,n);an(b[k].e,[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{delay:src?380:0})}
+for(const k in b){const z=+k[0],n=k.slice(2),was=a[k];if(was&&was.t===b[k].t)continue;const src=b[(z-1)+':'+n]||a[(z-1)+':'+n];if(src)fly(src.r,b[k].r,n,z);an(b[k].e,[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{delay:src?380:0})}
 const head=b['2:'+G.head];
-if(head&&a['2:'+G.head]?.t!==head.t)for(const k in a)if(k[0]==='1'&&!b[k])fly(a[k].r,head.r,k.slice(2));
+if(head&&a['2:'+G.head]?.t!==head.t)for(const k in a)if(k[0]==='1'&&!b[k])fly(a[k].r,head.r,k.slice(2),2);
 let i=0;
 for(const e of document.querySelectorAll('#graph [data-id]'))if(!m.has(e.dataset.id))an(e,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{delay:150+Math.min(i++*50,250),duration:300});
 for(const e of document.querySelectorAll('#graph [data-k]')){const o=m.get(e.dataset.k);if(e.tagName==='path'){if(!o)an(e,[{strokeDasharray:1,strokeDashoffset:1},{strokeDasharray:1,strokeDashoffset:0}],{duration:400,easing:IO})}else if(o){const dx=o[0]-e.getAttribute('x'),dy=o[1]-e.getAttribute('y');if(dx||dy)an(e,[{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:450,easing:IO})}}};
