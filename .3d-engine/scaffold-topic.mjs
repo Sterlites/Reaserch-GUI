@@ -72,7 +72,7 @@ const description = args.description
   ? String(args.description)
   : `Interactive single-file HTML5 research exploration: ${title}.`;
 
-const targetDir = args.root ? ROOT_DIR : path.join(ROOT_DIR, 'topics');
+const targetDir = args.root ? ROOT_DIR : path.join(ROOT_DIR, '1Pagers');
 const targetPath = path.join(targetDir, `${slug}.html`);
 
 if (fs.existsSync(targetPath)) {

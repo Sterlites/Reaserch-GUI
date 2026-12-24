@@ -38,13 +38,13 @@ You can contribute a new research GUI either by scaffolding one with the CLI or 
    npx playwright install chromium
    ```
 
-2. **Scaffold a new single-file topic (or drop a single `.html` file into `topics/` or the repo root):**
+2. **Scaffold a new single-file topic (or drop a single `.html` file into `1Pagers/`):**
 
    ```bash
    npm run new -- my-topic-slug
    ```
 
-   Already have a self-contained `.html` file? Drop it directly into `topics/my-topic-slug.html` (or the repository root) and include the `<meta name="topic:*">` tags described in [CONTRIBUTING.md](CONTRIBUTING.md).
+   Already have a self-contained `.html` file? Drop it directly into `1Pagers/my-topic-slug.html` and include the `<meta name="topic:*">` tags described in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 3. **Preview locally in the 3D Spatial Hub:**
 

@@ -7,12 +7,14 @@ on:
       - super-se-upar
     paths:
       - '*.html'
+      - '1Pagers/**/*.html'
       - 'topics/**/*.html'
       - '.3d-engine/**'
       - '.github/workflows/deploy-3d-instances.yml'
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -90,10 +92,25 @@ jobs:
           fi
 
       - name: Upload Verified 3D Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
+          include-hidden-files: true
+
+      - name: Wait for GitHub Pages Artifact Indexing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 20); do
+            count=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length')
+            echo "Attempt $i: found $count github-pages artifact(s)"
+            if [ "$count" -ge 1 ]; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::warning::Timed out waiting for github-pages artifact metadata; proceeding to deploy step."
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const ENGINE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(ENGINE_DIR, '..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
+const ONE_PAGERS_DIR = path.join(ROOT_DIR, '1Pagers');
 const TOPICS_DIR = path.join(ROOT_DIR, 'topics');
 
 const [owner, repo] = (process.env.GITHUB_REPOSITORY || 'Sterlites/Reaserch-GUI').split('/');
@@ -232,6 +233,21 @@ function discoverHtmlEntries() {
     }
   }
 
+  if (fs.existsSync(ONE_PAGERS_DIR) && fs.statSync(ONE_PAGERS_DIR).isDirectory()) {
+    for (const name of fs.readdirSync(ONE_PAGERS_DIR)) {
+      const full = path.join(ONE_PAGERS_DIR, name);
+      const rel = path.posix.join('1Pagers', name);
+      if (
+        fs.statSync(full).isFile() &&
+        name.toLowerCase().endsWith('.html') &&
+        !excluded.has(name.toLowerCase()) &&
+        !isGitIgnored(rel)
+      ) {
+        entries.push({ relPath: rel, absPath: full });
+      }
+    }
+  }
+
   if (fs.existsSync(TOPICS_DIR) && fs.statSync(TOPICS_DIR).isDirectory()) {
     for (const name of fs.readdirSync(TOPICS_DIR)) {
       const full = path.join(TOPICS_DIR, name);
@@ -444,7 +460,7 @@ const hubTemplate = fs.readFileSync(path.join(ENGINE_DIR, 'hub-template.html'), 
 
 const htmlEntries = discoverHtmlEntries();
 if (htmlEntries.length === 0) {
-  throw new Error('No .html files found in repository root or topics/!');
+  throw new Error('No .html files found in 1Pagers/, repository root, or topics/!');
 }
 
 const usedSlugs = new Set();

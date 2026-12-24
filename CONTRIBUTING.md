@@ -6,7 +6,7 @@ Thank you for contributing! Every entry in this repository is a self-contained, 
 
 ## 1. The Single-File HTML Contract
 
-Every topic file (placed in `topics/<slug>.html` or the repository root as `*.html`, excluding `index.html` and `404.html`) **must** follow these rules:
+Every topic file (placed in `1Pagers/<slug>.html` — or `topics/<slug>.html` / repository root as `*.html`, excluding `index.html` and `404.html`) **must** follow these rules:
 
 1. **One `.html` file per topic:** All markup, `<style>` blocks, `<script>` blocks, data tables, and visual assets (SVG/Canvas) live inside that single `.html` file.
 2. **Works directly over `file://` and GitHub Pages:** Opening the file directly from disk in any modern browser must work immediately with zero local server required.

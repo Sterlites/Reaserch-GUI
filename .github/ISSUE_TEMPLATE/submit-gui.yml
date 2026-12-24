@@ -54,8 +54,8 @@ body:
     id: pr-or-link
     attributes:
       label: Pull Request or File Path
-      description: Link to your PR or path inside `topics/` or repo root.
-      placeholder: "#12 or topics/transformer-kv-cache.html"
+      description: Link to your PR or path inside `1Pagers/`.
+      placeholder: "#12 or 1Pagers/transformer-kv-cache.html"
     validations:
       required: false
 
